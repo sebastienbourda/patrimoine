@@ -1,30 +1,78 @@
-// Hors ligne : la page est servie depuis le réseau, ou depuis le cache sans connexion.
+// Hors ligne : la page vient du réseau, ou du cache sans connexion.
 // Aucune donnée personnelle ne passe par ici : le coffre reste un fichier à toi.
-const CACHE = "patrimoine-v1";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
-});
+const CACHE_NAME = "patrimoine-v3";
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+const APP_FILES = [
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+  "apple-touch-icon.png",
+  "css/tokens.css",
+  "css/layout.css",
+  "css/components.css",
+  "css/screens.css",
+  "js/main.js",
+  "js/config.js",
+  "js/core/crypto.js",
+  "js/core/household.js",
+  "js/core/model.js",
+  "js/core/portfolio.js",
+  "js/core/schema.js",
+  "js/core/store.js",
+  "js/core/vault.js",
+  "js/core/wealth.js",
+  "js/ui/app-bar.js",
+  "js/ui/form-panel.js",
+  "js/ui/household-options.js",
+  "js/ui/icons.js",
+  "js/ui/lock-screen.js",
+  "js/ui/navigation.js",
+  "js/ui/toast.js",
+  "js/utils/dates.js",
+  "js/utils/dom.js",
+  "js/utils/format.js",
+  "js/utils/ids.js",
+  "js/views/accounts-view.js",
+  "js/views/assets-view.js",
+  "js/views/budget-view.js",
+  "js/views/family-debts-view.js",
+  "js/views/income-view.js",
+  "js/views/journal-view.js",
+  "js/views/overview-view.js",
+  "js/views/positions-view.js",
+  "js/views/statements-view.js",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting()),
   );
 });
 
-self.addEventListener("fetch", (e) => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
-        return res;
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((names) => Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
       })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html")))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("index.html"))),
   );
 });

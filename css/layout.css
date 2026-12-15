@@ -1,0 +1,217 @@
+/* ==========================================================
+   Mise en page : barre du haut, onglets, conteneur, sections
+   ========================================================== */
+
+/* ---------- Conteneur et sections ---------- */
+
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(12px, 2.5vw, 28px) max(5vw, 16px) clamp(24px, 4vw, 56px);
+}
+
+.section {
+  padding: clamp(28px, 4vw, 44px) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.section__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(24px, 3.2vw, 30px);
+}
+
+.section__title small {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.section__subtitle {
+  margin-top: 32px;
+  font-size: 22px;
+}
+
+.section__intro {
+  max-width: 62ch;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.toolbar > input {
+  flex: 1 1 220px;
+}
+
+.toolbar > select {
+  width: auto;
+}
+
+/* ---------- Barre du haut ---------- */
+
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  padding: max(8px, env(safe-area-inset-top)) max(5vw, 16px, env(safe-area-inset-right)) 8px max(5vw, 16px, env(safe-area-inset-left));
+}
+
+.app-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.app-bar__brand {
+  flex: none;
+  margin-right: 6px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  color: var(--color-accent);
+}
+
+.app-bar__viewer {
+  flex: none;
+  width: auto;
+  max-width: 11em;
+  min-height: 40px;
+  padding: 0 30px 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+}
+
+/* ---------- Onglets ---------- */
+
+.tab-bar {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-bar__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tab-bar__item[aria-selected="true"] {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.tab-bar__label--short {
+  display: none;
+}
+
+.screen:not(.is-active) {
+  display: none;
+}
+
+/* ---------- Mobile et tablette : onglets en bas de l'écran ---------- */
+
+@media (max-width: 1000px) {
+  .app-bar__brand {
+    flex: 1;
+  }
+
+  .app-bar__viewer {
+    max-width: 9.5em;
+    font-size: 14px;
+  }
+
+  .tab-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    overflow: visible;
+    background: var(--color-background);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tab-bar__item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 2px 0;
+    border-radius: 12px;
+    font-size: 11px;
+  }
+
+  .tab-bar__item .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tab-bar__item[aria-selected="true"] {
+    background: none;
+  }
+
+  .tab-bar__item:has(.tab-bar__label--short) .tab-bar__label:not(.tab-bar__label--short) {
+    display: none;
+  }
+
+  .tab-bar__label--short {
+    display: inline;
+  }
+
+  body {
+    padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 480px) {
+  .app-bar__brand {
+    display: none;
+  }
+
+  .app-bar__inner {
+    justify-content: flex-end;
+  }
+
+  .app-bar__viewer {
+    flex: 1;
+    max-width: none;
+  }
+}

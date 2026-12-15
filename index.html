@@ -1,987 +1,411 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b5d63">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Patrimoine">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Mon patrimoine</title>
-<meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e6eef0);--mut:light-dark(#5a636b,#9aa8ac);--line:light-dark(#dde2e5,#22343a);--teal:light-dark(#0b5d63,#55b8be);--soft:light-dark(#e6f0f0,#12292c);--on:light-dark(#fff,#0d1416);--up:light-dark(#0b7a4b,#5fd39a);--down:light-dark(#b4232c,#ff8a8f);--c2:light-dark(#7fb8bb,#2f7f84);--c3:light-dark(#c9a227,#d9b84a);--c4:light-dark(#8a94a0,#5f6b75)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--mut)}
-.pri{min-height:44px;padding:0 18px;border:0;background:var(--teal);color:var(--on);border-radius:8px;font-weight:600}
-.sec2{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;border-radius:8px}
-.sec2:hover{background:var(--soft)}
-input,select{font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b5d63">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Patrimoine">
+  <title>Mon patrimoine</title>
 
-<style>
-#lock{min-height:100vh;min-height:100dvh;display:grid;place-items:center}
-#lock .box{width:min(460px,100%)}
-#lock h1{font-size:clamp(36px,7vw,52px);color:var(--teal)}
-#lock p{color:var(--mut)}
-#lock form{display:grid;gap:10px;margin-top:18px}
-#lock label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-#lock .row2{display:flex;gap:8px;flex-wrap:wrap}
-#lerr{color:var(--down);min-height:1.5em;font-size:15px}
-#lfile{font-weight:600}
-</style>
-<section id="lock" class="band"><div class="box">
-<h1>Mon patrimoine</h1>
-<p>Tes données restent sur cet ordinateur, dans un fichier chiffré (AES-256). Sans le mot de passe, personne ne peut le lire, et moi non plus.</p>
-<div id="lstart" class="row2" style="margin-top:20px">
-<button class="pri" id="bOpen" type="button">Ouvrir mon fichier</button>
-<button class="sec2" id="bNew" type="button">Créer un nouveau coffre</button>
-</div>
-<form id="lform" hidden>
-<input class="vh" type="text" name="username" autocomplete="username" value="Mon patrimoine" readonly tabindex="-1" aria-hidden="true">
-<div><span class="mut" id="lmode"></span> <span id="lfile"></span></div>
-<label>Mot de passe<input id="pw1" type="password" autocomplete="current-password" required></label>
-<label id="pw2l" hidden>Confirme le mot de passe<input id="pw2" type="password" autocomplete="new-password"></label>
-<div class="row2"><button class="pri" id="lgo" type="submit">Déverrouiller</button><button class="sec2" id="lback" type="button">Retour</button></div>
-</form>
-<p id="lerr" role="alert"></p>
-<p style="font-size:14px">Si tu oublies le mot de passe, le fichier ne peut pas être récupéré. Garde-le dans ton gestionnaire de mots de passe.</p>
-<input type="file" id="fin" hidden>
-</div></section>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<div id="app" hidden>
-<style>
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:max(8px,env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 4px max(5vw,16px,env(safe-area-inset-left))}
-@media(max-width:640px){.bar #st{flex:1 1 100%;order:-1;font-size:13px}.bar #who{flex:1}.bar .pri{padding:0 14px}}
-body{padding-bottom:env(safe-area-inset-bottom)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#st{flex:1;font-size:14px;color:var(--mut)}
-#st.dirty{color:var(--c3);font-weight:600}
-details.more{position:relative}
-details.more summary{list-style:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;cursor:pointer}
-details.more summary::-webkit-details-marker{display:none}
-details.more div{position:absolute;right:0;top:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;min-width:260px;box-shadow:0 8px 24px #0003}
-details.more div button{text-align:start;border:0;background:none;min-height:44px;padding:0 12px;border-radius:6px}
-details.more div button:hover{background:var(--soft)}
-header{border-bottom:1px solid var(--line)}
-header h1{font-size:clamp(32px,6vw,48px)}
-.top{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:24px}
-@media(min-width:820px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-.lbl{color:var(--mut);font-size:14px}
-#net{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(48px,11vw,96px);line-height:1;color:var(--teal);margin-top:4px}
-#sub{color:var(--mut);margin-top:6px}
-.stk{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft);margin-top:16px}
-.stk i{display:block;height:100%}
-.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
-.kpi div{background:var(--soft);border-radius:10px;padding:12px 14px}
-.kpi b{display:block;font-size:20px;font-weight:600;margin-top:2px}
-#alloc{display:grid;gap:4px}
-.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-.al s{width:12px;height:12px;border-radius:3px}
-.al span{font-weight:500}
-.al b{font-weight:500;color:var(--mut);text-align:end}
-.al em{grid-column:2/-1;height:5px;background:var(--soft);border-radius:3px;overflow:hidden}
-.al em i{display:block;height:100%}
-</style>
-<div class="bar"><div class="wrap">
-<span id="st"></span>
-<select id="who" aria-label="Vue"></select>
-<button class="pri" id="bSave" type="button">Enregistrer</button>
-<details class="more"><summary>Plus</summary><div>
-<button type="button" id="bSaveAs">Enregistrer sous…</button>
-<button type="button" id="bPw">Changer le mot de passe</button>
-<button type="button" id="bImp">Importer un fichier JSON</button>
-<button type="button" id="bExp">Exporter en clair (JSON)</button>
-<button type="button" id="bLock">Verrouiller</button>
-</div></details>
-<input type="file" id="fimp" accept=".json,application/json" hidden>
-</div>
-<nav class="tabs" id="tabs" role="tablist" aria-label="Rubriques">
-<button type="button" role="tab" data-tab="synthese">Synthèse</button>
-<button type="button" role="tab" data-tab="bourse">Bourse</button>
-<button type="button" role="tab" data-tab="patrimoine">Relevés et comptes</button>
-<button type="button" role="tab" data-tab="budget">Budget</button>
-<button type="button" role="tab" data-tab="dettes">Remboursements</button>
-<button type="button" role="tab" data-tab="revenus">Revenus</button>
-</nav>
-</div>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap">
 
-<header class="band" data-view="synthese"><div class="wrap">
-<h1>Mon patrimoine</h1>
-<div class="top">
-<div>
-<div class="lbl" id="netl">Patrimoine net</div>
-<div id="net">–</div>
-<div id="sub"></div>
-<div class="stk" id="stk"></div>
-<div class="kpi">
-<div><span class="lbl">Portefeuille actions</span><b id="kS">–</b><span id="kSd" class="lbl"></span></div>
-<div><span class="lbl">Plus-value latente</span><b id="kP">–</b><span id="kPd" class="lbl"></span></div>
-<div><span class="lbl">Plus-values réalisées</span><b id="kR">–</b><span class="lbl">ventes, frais déduits</span></div>
-<div><span class="lbl">Dividendes reçus</span><b id="kD">–</b><span id="kDd" class="lbl"></span></div>
-</div>
-</div>
-<nav id="alloc" aria-label="Répartition"></nav>
-</div>
-</div></header>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/screens.css">
 
-<style>
-section.sec{padding:26px 0;border-bottom:1px solid var(--line)}
-.sec h2{font-size:clamp(24px,3.6vw,30px);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.sec h2 span{font-family:Inter,sans-serif;font-size:15px;color:var(--mut)}
-.sec>p{color:var(--mut);margin:6px 0 0;font-size:15px}
-.rows{list-style:none;margin:12px 0 0;padding:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:8px}
-.row:hover{background:var(--soft)}
-.row .n{font-weight:500}
-.row .n small{display:block;color:var(--mut);font-weight:400;font-size:14px}
-.row .v{text-align:end;font-weight:600}
-.row .v small{display:block;font-weight:500;font-size:14px}
-.row .w{grid-column:1/-1;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
-.row .w i{display:block;height:100%;background:var(--teal)}
-.px{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mut)}
-.px input{width:92px;min-height:40px;text-align:end}
-.px input.stale{border-color:var(--c3)}
-.ic{border:0;background:none;width:44px;height:44px;border-radius:8px;color:var(--mut);display:grid;place-items:center}
-.ic:hover{background:var(--line);color:var(--ink)}
-.ic svg{width:18px;height:18px}
-.acts{display:flex}
-.empty{color:var(--mut);font-size:15px;padding:8px 6px}
-form.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px}
-form.ed.on{border:1px solid var(--teal);background:var(--soft)}
-form.ed label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
-form.ed .b{display:flex;gap:8px;align-items:center;grid-column:1/-1;flex-wrap:wrap}
-form.ed .hint{font-size:14px;color:var(--mut)}
-.sectors{display:grid;gap:6px;margin-top:16px}
-.sct{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
-.sct em{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
-.sct em i{display:block;height:100%;background:var(--c2)}
-.sct b{font-weight:500;color:var(--mut)}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:5px;background:var(--soft);color:var(--teal);margin-right:6px}
-.tag.vente{color:var(--c3)}.tag.dividende{color:var(--up)}.tag.retrait,.tag.frais{color:var(--down)}
-.fxw{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;background:var(--soft);border-radius:10px}
-.fxw .px input{width:110px}
-.filt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.filt input{flex:1 1 200px}
-@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .px{grid-column:1}.row .acts{grid-column:2;grid-row:1/3;align-self:start}.row .v{grid-column:1/-1;text-align:start;display:flex;gap:10px;align-items:baseline}}
-#hist{display:grid;gap:6px;margin-top:14px}
-.h{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto 44px;gap:10px;align-items:center;font-size:15px}
-.h em{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
-.h em i{display:block;height:100%;background:var(--teal)}
-.h b{font-weight:600;text-align:end}
-.h b small{display:block;font-weight:500;font-size:13px}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:1240px;margin:4px auto 0}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;border:0;background:none;min-height:44px;padding:0 12px;border-radius:8px;color:var(--mut);white-space:nowrap}
-.tabs button[aria-selected=true]{color:var(--teal);font-weight:600;background:var(--soft)}
-#who{width:auto;min-width:0}
-.scroll{overflow-x:auto;margin-top:12px}
-table.evo{border-collapse:collapse;font-size:14px;min-width:100%}
-.evo th,.evo td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap;font-weight:400}
-.evo thead th{color:var(--mut);font-size:13px}
-.evo th:first-child,.evo td:first-child{text-align:start;position:sticky;left:0;background:var(--bg);white-space:normal;min-width:10em;max-width:16em}
-.evo td:first-child small{display:block;color:var(--mut);font-size:12px}
-.evo tr.grp td{font-weight:600;color:var(--teal);background:var(--soft)}
-.evo tr.sub td{color:var(--mut);font-size:13px}
-.evo tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
-.evo tr.net td{font-weight:700;color:var(--teal);font-size:15px}
-.evo tr.pas td:not(:first-child){color:var(--down)}
-.evo td.avg,.evo th.avg{background:var(--soft)}
-.cellbtn{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px;border-radius:6px}
-.cellbtn:hover{background:var(--soft)}
-.rgrp{margin:18px 0 4px;font-weight:600;color:var(--teal)}
-.rsub{margin:10px 0 2px;font-size:13px;color:var(--mut)}
-.rl{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:6px;border-bottom:1px solid var(--line)}
-.rl small{display:block;color:var(--mut);font-size:13px}
-.rl input{text-align:end}
-.rl .ro{text-align:end;font-weight:600;padding-right:10px}
-.rl.pas .ro,.rl.pas input{color:var(--down)}
-.kpi4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.kpi4 div{background:var(--soft);border-radius:10px;padding:12px 14px}
-.kpi4 b{display:block;font-size:20px;font-weight:600;margin-top:2px}
-.bsec{margin-top:18px}
-.bsec .bh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:6px}
-.bsec .bh b{font-weight:600}.bsec .bh span{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px}
-.bsec .bh em{grid-column:1/-1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}.bsec .bh em i{display:block;height:100%;background:var(--c2)}
-.prog{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--up)}
-h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:22px;margin:28px 0 0}
-form.ed label.wide{grid-column:1/-1}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:9}
-#toast button{background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;min-height:40px;padding:0 10px}
-</style>
-<main class="band"><div class="wrap">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
 
-<section class="sec" id="s-pos" data-view="bourse">
-<h2>Positions <span id="hS"></span></h2>
-<p>Calculées à partir du journal (PRU au prix moyen pondéré, frais inclus). Mets le cours à jour directement dans la ligne ; un cadre jaune signale un cours de plus de 7 jours.</p>
-<div class="fxw" id="fxw" hidden></div>
-<div class="filt" id="pfw" hidden><select id="pf" aria-label="Filtrer les positions par compte"></select></div>
-<ul class="rows" id="lPos"></ul>
-<div class="sectors" id="sect"></div>
-</section>
+  <!-- ============ Écran de verrouillage ============ -->
+  <section class="lock-screen" id="lock-screen">
+    <div class="lock-screen__panel">
+      <h1 class="lock-screen__title">Mon patrimoine</h1>
+      <p class="muted">
+        Tes données restent dans un fichier chiffré (AES-256) qui t'appartient.
+        Sans le mot de passe, personne ne peut le lire.
+      </p>
 
-<section class="sec" id="s-acc" data-view="bourse">
-<h2>Comptes <span id="hC"></span></h2>
-<p>Tes enveloppes : PEA, compte-titres (Revolut, Boursorama…). Chaque opération du journal est rattachée à l'un d'eux.</p>
-<ul class="rows" id="lAcc"></ul>
-<form class="ed" id="fAcc">
-<label>Nom<input name="name" required placeholder="ex. CTO Revolut" autocomplete="off"></label>
-<label>Type<select name="kind"><option>PEA</option><option>CTO</option><option>Autre</option></select></label>
-<label>Titulaire<select name="owner" data-owner></select></label>
-<div class="b"><button class="pri" type="submit">Ajouter le compte</button><button class="sec2" type="button" data-cancel hidden>Annuler</button></div>
-</form>
-</section>
+      <div class="button-row" id="lock-choices">
+        <button class="button button--primary" id="open-vault-button" type="button">Ouvrir mon fichier</button>
+        <button class="button" id="new-vault-button" type="button">Créer un nouveau coffre</button>
+      </div>
 
-<section class="sec" id="s-tx" data-view="bourse">
-<h2>Journal des transactions <span id="hT"></span></h2>
-<form class="ed" id="fTx">
-<label>Type<select name="type" id="txType">
-<option value="achat">Achat</option><option value="vente">Vente</option><option value="dividende">Dividende</option>
-<option value="depot">Versement</option><option value="retrait">Retrait</option><option value="frais">Frais / taxes</option></select></label>
-<label>Date<input name="date" type="date" required></label>
-<label>Compte<select name="acct" id="txAcct" required></select></label>
-<label data-f="name">Titre<input name="name" list="nml" autocomplete="off" placeholder="ex. Legrand"></label>
-<label data-f="qty">Quantité<input name="qty" type="number" step="any" min="0" inputmode="decimal"></label>
-<label data-f="ccy">Devise<select name="ccy" id="txCcy"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></label>
-<label data-f="fx">Taux : 1 € = …<input name="fx" type="number" step="any" min="0" inputmode="decimal" placeholder="ex. 1,08"></label>
-<label data-f="price"><span>Prix unitaire (<span class="cu">€</span>)</span><input name="price" type="number" step="any" min="0" inputmode="decimal"></label>
-<label data-f="fees"><span>Frais (<span class="cu">€</span>)</span><input name="fees" type="number" step="any" min="0" inputmode="decimal" placeholder="0"></label>
-<label data-f="amount"><span>Montant (<span class="cu">€</span>)</span><input name="amount" type="number" step="any" min="0" inputmode="decimal"></label>
-<label data-f="sector">Secteur<input name="sector" list="secl" autocomplete="off"></label>
-<label>Note<input name="note" autocomplete="off"></label>
-<div class="b"><button class="pri" type="submit" id="txGo">Ajouter</button><button class="sec2" type="button" data-cancel hidden>Annuler</button><span class="hint" id="txHint"></span></div>
-</form>
-<div class="filt"><input id="q" type="search" placeholder="Filtrer par titre, compte ou note" aria-label="Filtrer le journal"><select id="qt" aria-label="Filtrer par type"><option value="">Tous les types</option><option value="achat">Achats</option><option value="vente">Ventes</option><option value="dividende">Dividendes</option><option value="depot">Versements</option><option value="retrait">Retraits</option><option value="frais">Frais</option></select></div>
-<ul class="rows" id="lTx"></ul>
-<datalist id="nml"></datalist>
-<datalist id="secl"><option>Énergie</option><option>BTP / matériaux</option><option>Distribution électrique</option><option>Assurance</option><option>Banque</option><option>Industrie</option><option>Environnement / services</option><option>Santé</option><option>Consommation</option><option>Technologie</option></datalist>
-</section>
+      <form class="lock-screen__form" id="unlock-form" hidden>
+        <p><span class="muted" id="unlock-mode"></span> <strong id="unlock-file-name"></strong></p>
+        <!-- Identifiant invisible : permet à 1Password d'associer le mot de passe à ce site -->
+        <input class="visually-hidden" type="text" name="username" autocomplete="username"
+               value="Mon patrimoine" readonly tabindex="-1" aria-hidden="true">
+        <label class="field">Mot de passe
+          <input id="password-input" type="password" autocomplete="current-password" required>
+        </label>
+        <label class="field" id="password-confirmation-field" hidden>Confirme le mot de passe
+          <input id="password-confirmation-input" type="password" autocomplete="new-password">
+        </label>
+        <div class="button-row">
+          <button class="button button--primary" id="unlock-button" type="submit">Déverrouiller</button>
+          <button class="button" id="unlock-back-button" type="button">Retour</button>
+        </div>
+      </form>
 
-<section class="sec" id="s-rel" data-view="patrimoine">
-<h2>Relevé du mois</h2>
-<p>Chaque mois, reporte le solde de chaque compte et le restant dû des crédits. Les comptes-titres sont calculés depuis le journal de la Bourse.</p>
-<div class="filt"><label class="px">Mois <input type="month" id="relM" style="width:auto"></label><label class="px">Date du relevé <input type="date" id="relD" style="width:auto"></label></div>
-<form id="fRel"><div id="relRows"></div>
-<div class="filt"><button class="pri" type="submit" id="relGo">Enregistrer le relevé</button><button class="sec2" type="button" id="relDel" hidden>Supprimer ce relevé</button><span class="mut" id="relSum" style="align-self:center"></span></div>
-</form>
-</section>
+      <p class="lock-screen__error" id="lock-error" role="alert"></p>
+      <p class="lock-screen__note">
+        Si tu oublies le mot de passe, le fichier ne peut pas être récupéré.
+        Garde-le dans ton gestionnaire de mots de passe.
+      </p>
+      <input type="file" id="vault-file-input" hidden>
+    </div>
+  </section>
 
-<section class="sec" id="s-evo" data-view="patrimoine">
-<h2>Évolution <span id="hE"></span></h2>
-<p>Un relevé par mois, comme ton tableau Numbers. La moyenne porte sur les mois relevés.</p>
-<div class="filt"><select id="evoY" aria-label="Année" style="width:auto"></select></div>
-<div class="scroll"><table class="evo" id="evo"></table></div>
-</section>
+  <!-- ============ Application ============ -->
+  <div class="app" id="app" hidden>
 
-<section class="sec" id="s-ast" data-view="patrimoine">
-<h2>Épargne et autres actifs <span id="hA"></span></h2>
-<p>Livrets, LEP, immobilier, véhicules… Les espèces des comptes-titres sont calculées depuis le journal dès qu'un versement y est noté.</p>
-<ul class="rows" id="lAst"></ul>
-<form class="ed" id="fAst" data-k="assets">
-<label>Nom<input name="name" required placeholder="ex. LEP" autocomplete="off"></label>
-<label>Titulaire<select name="owner" data-owner></select></label>
-<label>Établissement<input name="inst" autocomplete="off" placeholder="ex. Boursorama"></label>
-<label>Catégorie<select name="cat"><option>Épargne</option><option>Liquidités</option><option>Immobilier</option><option>Autre</option></select></label>
-<label>Valeur (€)<input name="value" type="number" step="any" required inputmode="decimal"></label>
-<label>Note<input name="note" autocomplete="off"></label>
-<div class="b"><button class="pri" type="submit">Ajouter</button><button class="sec2" type="button" data-cancel hidden>Annuler</button></div>
-</form>
-</section>
+    <header class="app-bar">
+      <div class="app-bar__inner">
+        <span class="app-bar__brand">Patrimoine</span>
 
-<section class="sec" id="s-dt" data-view="patrimoine">
-<h2>Crédits <span id="hD"></span></h2>
-<p>Capital restant dû, à reprendre sur ton tableau d'amortissement.</p>
-<ul class="rows" id="lDt"></ul>
-<form class="ed" id="fDt" data-k="debts">
-<label>Nom<input name="name" required placeholder="ex. Prêt immobilier" autocomplete="off"></label>
-<label>Restant dû (€)<input name="value" type="number" step="any" min="0" required inputmode="decimal"></label>
-<label>Titulaire<select name="owner" data-owner></select></label>
-<label>Établissement<input name="inst" autocomplete="off" placeholder="ex. Crédit Agricole"></label>
-<label>Note<input name="note" autocomplete="off"></label>
-<div class="b"><button class="pri" type="submit">Ajouter</button><button class="sec2" type="button" data-cancel hidden>Annuler</button></div>
-</form>
-</section>
+        <nav class="tab-bar" id="tab-bar" role="tablist" aria-label="Rubriques">
+          <button class="tab-bar__item" type="button" role="tab" data-tab="overview">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>
+            <span class="tab-bar__label">Synthèse</span>
+          </button>
+          <button class="tab-bar__item" type="button" role="tab" data-tab="stocks">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+            <span class="tab-bar__label">Bourse</span>
+          </button>
+          <button class="tab-bar__item" type="button" role="tab" data-tab="statements">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <span class="tab-bar__label">Relevés</span>
+          </button>
+          <button class="tab-bar__item" type="button" role="tab" data-tab="budget">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4v4M16 14h2"/></svg>
+            <span class="tab-bar__label">Budget</span>
+          </button>
+          <button class="tab-bar__item" type="button" role="tab" data-tab="family-debts">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>
+            <span class="tab-bar__label">Remboursements</span>
+            <span class="tab-bar__label tab-bar__label--short">Dettes</span>
+          </button>
+          <button class="tab-bar__item" type="button" role="tab" data-tab="income">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 13h18"/></svg>
+            <span class="tab-bar__label">Revenus</span>
+          </button>
+        </nav>
 
-<section class="sec" id="s-foy" data-view="patrimoine">
-<h2>Foyer</h2>
-<p>Les titulaires des comptes. Dans la vue d'une personne, ce qui est « Commun » compte pour moitié.</p>
-<form class="ed" id="fFoy"><label class="wide">Membres du foyer, séparés par des virgules<input name="people" required autocomplete="off"></label><div class="b"><button class="pri" type="submit">Enregistrer</button></div></form>
-</section>
+        <select class="app-bar__viewer" id="viewer-select" aria-label="Afficher le foyer ou une personne"></select>
 
-<section class="sec" id="s-bud" data-view="budget">
-<h2>Budget mensuel <span id="hB"></span></h2>
-<p>Le budget prévisionnel du foyer, par mois.</p>
-<div class="kpi4" id="bK"></div>
-<div id="bList"></div>
-<form class="ed" id="fBud">
-<label>Rubrique<select name="sec" id="budSec"></select></label>
-<label>Libellé<input name="label" required autocomplete="off" placeholder="ex. Prêt immobilier"></label>
-<label>Montant mensuel (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
-<label class="wide">Note<input name="note" autocomplete="off"></label>
-<div class="b"><button class="pri" type="submit">Ajouter</button><button class="sec2" type="button" data-cancel hidden>Annuler</button></div>
-</form>
-</section>
+        <button class="save-button" id="save-button" type="button" aria-label="Enregistrer le coffre">
+          <span class="save-button__dot"></span>
+          <svg class="icon save-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <span class="save-button__label" id="save-button-label">Enregistrer</span>
+        </button>
 
-<section class="sec" id="s-owe" data-view="dettes">
-<h2>Remboursements entre proches</h2>
-<p>Ce que tu dois à un proche, ou l'inverse, et le suivi des virements.</p>
-<div class="kpi4" id="oK"></div>
-<ul class="rows" id="lOwe"></ul>
-<form class="ed" id="fOwe">
-<label>Objet<input name="label" required autocomplete="off" placeholder="ex. Notaire"></label>
-<label>Qui doit<input name="debtor" list="ppl" required autocomplete="off"></label>
-<label>À qui<input name="creditor" list="ppl" required autocomplete="off"></label>
-<label>Montant dû (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
-<label class="wide">Note<input name="note" autocomplete="off"></label>
-<div class="b"><button class="pri" type="submit">Ajouter la dette</button><button class="sec2" type="button" data-cancel hidden>Annuler</button></div>
-</form>
-<h3>Journal des remboursements</h3>
-<form class="ed" id="fRep">
-<label>Dette<select name="owe" required></select></label>
-<label>Date<input name="date" type="date" required></label>
-<label>Montant (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
-<label>Note<input name="note" autocomplete="off"></label>
-<div class="b"><button class="pri" type="submit">Ajouter le virement</button><button class="sec2" type="button" data-cancel hidden>Annuler</button></div>
-</form>
-<ul class="rows" id="lRep"></ul>
-<datalist id="ppl"></datalist>
-</section>
+        <details class="menu" id="app-menu">
+          <summary class="icon-button icon-button--outlined" aria-label="Plus d'options">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+          </summary>
+          <div class="menu__list">
+            <button class="menu__item" type="button" id="save-as-button">Enregistrer sous…</button>
+            <button class="menu__item" type="button" id="change-password-button">Changer le mot de passe</button>
+            <button class="menu__item" type="button" id="import-button">Importer un fichier JSON</button>
+            <button class="menu__item" type="button" id="export-button">Exporter en clair (JSON)</button>
+            <button class="menu__item" type="button" id="lock-button">Verrouiller</button>
+          </div>
+        </details>
 
-<section class="sec" id="s-inc" data-view="revenus">
-<h2>Revenus <span id="hI"></span></h2>
-<p>Le net imposable de ta fiche de paie et le net versé, mois par mois. Touche un montant du tableau pour le modifier.</p>
-<form class="ed" id="fInc">
-<label>Mois<input name="month" type="month" required></label>
-<label>Personne<select name="person" data-people></select></label>
-<label>Net imposable (€)<input name="imposable" type="number" step="any" min="0" required inputmode="decimal"></label>
-<label>Net versé (€)<input name="net" type="number" step="any" min="0" inputmode="decimal"></label>
-<label class="wide">Note<input name="note" autocomplete="off" placeholder="ex. prime, 13e mois"></label>
-<div class="b"><button class="pri" type="submit" id="incGo">Enregistrer</button><button class="sec2" type="button" id="incDel" hidden>Supprimer ce mois</button></div>
-</form>
-<div class="filt"><select id="incY" aria-label="Année" style="width:auto"></select></div>
-<div class="kpi4" id="iK"></div>
-<div class="scroll"><table class="evo" id="incT"></table></div>
-</section>
+        <span class="visually-hidden" id="save-status" aria-live="polite"></span>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+      </div>
+    </header>
 
-<section class="sec" id="s-h" data-view="synthese">
-<h2>Historique</h2>
-<p>Patrimoine net à chaque relevé mensuel. <span id="hY"></span></p>
-<div style="margin-top:12px"><button class="pri" id="snap" type="button">Faire le relevé du mois</button></div>
-<div id="hist"></div>
-</section>
-</div></main>
-</div>
-<div id="toast" hidden><span id="toastt"></span><button id="toastb" type="button" hidden>Annuler</button></div>
+    <main class="container">
 
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
-const eur2=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
-const pc=v=>(v>0?"+":"")+v.toLocaleString("fr-FR",{maximumFractionDigits:1})+" %";
-const sg=(v,f=eur)=>(v>0?"+":"")+f.format(v);
-const cls=v=>v>0.004?"up":v<-0.004?"down":"";
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const fdate=s=>{if(!s)return"";const[y,m,d]=s.split("-");return d+"/"+m+"/"+y};
-const age=s=>s?(new Date(today())-new Date(s))/864e5:999;
-const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:0};
-const nk=s=>String(s||"").trim().toUpperCase();
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const pen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
-const bin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
-const COL={Actions:"var(--teal)",Épargne:"var(--c2)",Liquidités:"var(--c3)",Immobilier:"var(--c4)",Autre:"var(--mut)"};
-const TL={achat:"Achat",vente:"Vente",dividende:"Dividende",depot:"Versement",retrait:"Retrait",frais:"Frais"};
-const SYM={EUR:"€",USD:"$",GBP:"£",CHF:"CHF"},MF={};
-const money=(v,c="EUR")=>(MF[c]??=new Intl.NumberFormat("fr-FR",{style:"currency",currency:c})).format(v);
-const fxOf=t=>t.ccy&&t.ccy!=="EUR"?(num(t.fx)||1):1;
-const FIELDS={achat:["name","ccy","fx","qty","price","fees","sector"],vente:["name","ccy","fx","qty","price","fees"],dividende:["name","ccy","fx","amount"],depot:["amount"],retrait:["amount"],frais:["amount"]};
-const blank=()=>({v:1,people:["Sébastien","Magalie"],rel:{},budget:[],owe:[],repay:[],income:[],fx:{},accounts:[],tx:[],prices:{},meta:{},assets:[],debts:[],snaps:[]});
-const kindOf=n=>/pea/i.test(n)?"PEA":/cto|titres/i.test(n)?"CTO":"Autre";
-// Complète la liste des comptes avec ceux cités dans le journal (anciens fichiers)
-function norm(){
- D={...blank(),...D};if(!Array.isArray(D.accounts))D.accounts=[];
- const seen=new Set(D.accounts.map(a=>a.name.toLowerCase()));
- for(const t of D.tx){const a=(t.acct||"PEA").trim();t.acct=a;if(!seen.has(a.toLowerCase())){D.accounts.push({id:uid(),name:a,kind:kindOf(a)});seen.add(a.toLowerCase())}}
- if(!D.accounts.length)D.accounts.push({id:uid(),name:"PEA",kind:"PEA"});
- if(!Array.isArray(D.people)||!D.people.length)D.people=["Sébastien","Magalie"];
- if(!D.rel||typeof D.rel!=="object"||Array.isArray(D.rel))D.rel={};
- ["budget","owe","repay","income","assets","debts","snaps"].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
- [...D.accounts,...D.assets,...D.debts].forEach(x=>{if(!x.owner)x.owner=D.people[0]});
-}
-let VIEW="Foyer",TAB="synthese";
-const owners=()=>[...D.people,"Commun"];
-const shareOf=o=>VIEW==="Foyer"?1:o===VIEW?1:o==="Commun"?.5:0;
-const acctOwner=n=>D.accounts.find(a=>a.name===n)?.owner||D.people[0];
-const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-const ym=()=>today().slice(0,7);
-const mlabel=m=>{const[y,mm]=m.split("-");return MOIS[+mm-1]+" "+y};
+      <!-- ============ Synthèse ============ -->
+      <div class="screen" data-screen="overview">
+        <section class="section hero">
+          <h1>Mon patrimoine</h1>
+          <div class="hero__grid">
+            <div>
+              <p class="label" id="net-worth-label">Patrimoine net</p>
+              <p class="hero__amount" id="net-worth"></p>
+              <p class="muted" id="net-worth-details"></p>
+              <div class="stacked-bar" id="allocation-bar"></div>
+              <div class="stat-grid">
+                <div class="stat"><span class="label">Portefeuille actions</span><strong id="stat-stocks"></strong><span class="label" id="stat-stocks-detail"></span></div>
+                <div class="stat"><span class="label">Plus-value latente</span><strong id="stat-unrealized"></strong><span class="label" id="stat-unrealized-detail"></span></div>
+                <div class="stat"><span class="label">Plus-values réalisées</span><strong id="stat-realized"></strong><span class="label">ventes, frais déduits</span></div>
+                <div class="stat"><span class="label">Dividendes reçus</span><strong id="stat-dividends"></strong><span class="label" id="stat-dividends-detail"></span></div>
+              </div>
+            </div>
+            <nav class="allocation-list" id="allocation-list" aria-label="Répartition du patrimoine"></nav>
+          </div>
+        </section>
 
-/* ---------- chiffrement ---------- */
-const ITER=600000,FMT="patrimoine-vault";
-const te=new TextEncoder(),td=new TextDecoder();
-const b64=u=>{u=new Uint8Array(u);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function derive(pw,salt,iter){
- const k=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);
- return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
-}
-async function seal(){
- const iv=crypto.getRandomValues(new Uint8Array(12));
- const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},V.key,te.encode(JSON.stringify(D)));
- return JSON.stringify({format:FMT,v:1,kdf:{name:"PBKDF2",hash:"SHA-256",iter:V.iter},salt:b64(V.salt),iv:b64(iv),ct:b64(ct),saved:new Date().toISOString()});
-}
-async function unseal(text,pw){
- let o;try{o=JSON.parse(text)}catch(e){throw new Error("Ce fichier n'est pas un coffre Mon patrimoine.")}
- if(o.format!==FMT)throw new Error("Ce fichier n'est pas un coffre Mon patrimoine.");
- const salt=unb64(o.salt),iter=o.kdf?.iter||ITER,key=await derive(pw,salt,iter);
- let pt;try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},key,unb64(o.ct))}catch(e){throw new Error("Mot de passe incorrect, ou fichier abîmé.")}
- return{data:JSON.parse(td.decode(pt)),key,salt,iter};
-}
+        <section class="section">
+          <div class="summary-cards" id="summary-cards"></div>
+        </section>
 
-/* ---------- état ---------- */
-let D=blank(),V={key:null,salt:null,iter:ITER,handle:null,name:"patrimoine.vault",text:null},dirty=false,lastSave=null,saveT=null,toastT=null,editing={},priceFocus=false,pending=null;
-const canPick=!!window.showOpenFilePicker,touch=matchMedia("(pointer:coarse)").matches;
-const say=(t,undo)=>{$("#toastt").textContent=t;const b=$("#toastb");b.hidden=!undo;b.onclick=()=>{undo();$("#toast").hidden=true};$("#toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").hidden=true,6000)};
-function status(){
- const s=$("#st");
- s.className=dirty?"dirty":"";
- s.textContent=dirty?(V.handle?"Enregistrement…":touch?"Non enregistré":"Modifications non enregistrées — clique sur Enregistrer"):(lastSave?`Enregistré${touch?"":" dans "+V.name} à ${lastSave.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`:`Fichier ${V.name} ouvert`);
-}
-function changed(){dirty=true;status();render();if(V.handle){clearTimeout(saveT);saveT=setTimeout(save,700)}}
-async function writeHandle(h,text){const w=await h.createWritable();await w.write(new Blob([text],{type:"application/json"}));await w.close()}
-function download(text,name,type="application/octet-stream"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function save(asNew){
- if(!V.key)return;
- try{
-  const text=await seal();
-  if(asNew&&window.showSaveFilePicker){V.handle=await showSaveFilePicker({suggestedName:V.name,types:[{description:"Coffre Mon patrimoine",accept:{"application/json":[".vault"]}}]});V.name=V.handle.name}
-  let how="download";
-  if(V.handle){await writeHandle(V.handle,text);how="file"}
-  else if(touch&&navigator.canShare){
-   const file=new File([text],V.name,{type:"application/octet-stream"});
-   if(navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file]});how="share"}
-    catch(e){if(e.name==="AbortError")return;how="download"}
-   }
-  }
-  if(how==="download")download(text,V.name);
-  dirty=false;lastSave=new Date();status();
-  if(how==="share")say("Choisis « Enregistrer dans Fichiers » et remplace l'ancien coffre");
-  if(how==="download")say("Fichier téléchargé : remplace l'ancien par celui-ci");
- }catch(e){if(e.name!=="AbortError"){say("Échec de l'enregistrement : "+e.message);dirty=true;status()}}
-}
+        <section class="section">
+          <h2 class="section__title">Historique</h2>
+          <p class="section__intro">Patrimoine net à chaque relevé mensuel. <span id="history-trend"></span></p>
+          <button class="button button--primary" id="go-to-statement-button" type="button">Faire le relevé du mois</button>
+          <div class="history-chart" id="history-chart"></div>
+        </section>
+      </div>
 
-/* ---------- verrou ---------- */
-function lockUI(mode){
- $("#lstart").hidden=!!mode;$("#lform").hidden=!mode;$("#lerr").textContent="";
- $("#pw2l").hidden=mode!=="new";$("#pw2").required=mode==="new";
- $("#pw1").autocomplete=mode==="new"?"new-password":"current-password";
- $("#lmode").textContent=mode==="new"?"Nouveau coffre":"Fichier :";$("#lfile").textContent=mode==="new"?"":V.name;
- $("#lgo").textContent=mode==="new"?"Créer le coffre":"Déverrouiller";
- pending=mode;if(mode){$("#pw1").value="";$("#pw2").value="";$("#pw1").focus()}
-}
-if(!window.crypto||!crypto.subtle){$("#lerr").textContent="Ce navigateur ne permet pas le chiffrement sur un fichier local. Ouvre la page avec Chrome, Edge, Firefox ou Safari récent.";$("#lstart").hidden=true}
-$("#bOpen").onclick=async()=>{
- if(canPick){
-  try{const[h]=await showOpenFilePicker({types:[{description:"Coffre Mon patrimoine",accept:{"application/json":[".vault",".json"]}}]});
-   V.handle=h;V.name=h.name;V.text=await (await h.getFile()).text();lockUI("open")}catch(e){if(e.name!=="AbortError")$("#lerr").textContent=e.message}
- }else $("#fin").click();
-};
-$("#fin").onchange=async e=>{const f=e.target.files[0];if(!f)return;V.handle=null;V.name=f.name.replace(/\s*\(\d+\)(?=\.vault$)/,"");V.text=await f.text();e.target.value="";lockUI("open")};
-$("#bNew").onclick=()=>{V.handle=null;V.name="patrimoine.vault";V.text=null;lockUI("new")};
-$("#lback").onclick=()=>lockUI(null);
-$("#lform").onsubmit=async e=>{
- e.preventDefault();const pw=$("#pw1").value;$("#lerr").textContent="";$("#lgo").disabled=true;
- try{
-  if(pending==="new"){
-   if(pw.length<10)throw new Error("Choisis au moins 10 caractères.");
-   if(pw!==$("#pw2").value)throw new Error("Les deux mots de passe ne correspondent pas.");
-   V.salt=crypto.getRandomValues(new Uint8Array(16));V.iter=ITER;V.key=await derive(pw,V.salt,ITER);D=blank();norm();
-   open_();
-   if(window.showSaveFilePicker)await save(true);else{dirty=true;status()}
-  }else{
-   $("#lerr").textContent="Déchiffrement…";
-   const r=await unseal(V.text,pw);V.key=r.key;V.salt=r.salt;V.iter=r.iter;D={...blank(),...r.data};norm();V.text=null;lastSave=null;open_();
-  }
- }catch(err){$("#lerr").textContent=err.message}
- $("#lgo").disabled=false;$("#pw1").value="";$("#pw2").value="";
-};
-function open_(){$("#lock").hidden=true;$("#app").hidden=false;dirty=false;VIEW="Foyer";resetTx();$("#relM").value=ym();$("#relD").value=today();render();relLoad();showTab((location.hash||"").slice(1)||"synthese");status();window.scrollTo(0,0)}
-function lock(){
- if(dirty&&!V.handle&&!confirm("Des modifications ne sont pas enregistrées. Verrouiller quand même ?"))return;
- V.key=null;D=blank();dirty=false;V.handle=null;$("#app").hidden=true;$("#lock").hidden=false;lockUI(null);
- ["#lPos","#lTx","#lAst","#lDt","#hist","#alloc"].forEach(s=>$(s).innerHTML="");
-}
-$("#bLock").onclick=lock;
-let idleT;const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(V.key&&!(dirty&&!V.handle))lock()},15*60e3)};
-["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,idle,{passive:true}));idle();
-addEventListener("beforeunload",e=>{if(dirty&&V.key){e.preventDefault();e.returnValue=""}});
-$("#bSave").onclick=()=>save(false);
-$("#bSaveAs").onclick=()=>{$(".more").open=false;save(true)};
-$("#bPw").onclick=async()=>{
- $(".more").open=false;
- const p=prompt("Nouveau mot de passe (10 caractères minimum)");if(p==null)return;
- if(p.length<10){say("Mot de passe trop court");return}
- if(prompt("Confirme le nouveau mot de passe")!==p){say("Les mots de passe ne correspondent pas");return}
- V.salt=crypto.getRandomValues(new Uint8Array(16));V.key=await derive(p,V.salt,ITER);V.iter=ITER;changed();say("Mot de passe changé — pense à enregistrer");
-};
-$("#bExp").onclick=()=>{$(".more").open=false;if(confirm("L'export en clair n'est pas chiffré : n'importe qui pourra le lire. Continuer ?"))download(JSON.stringify(D,null,1),"patrimoine-export-"+today()+".json")};
-$("#bImp").onclick=()=>{$(".more").open=false;$("#fimp").click()};
-$("#fimp").onchange=async e=>{
- const f=e.target.files[0];e.target.value="";if(!f)return;
- try{const o=JSON.parse(await f.text());if(!Array.isArray(o.tx))throw 0;
-  if(!confirm(`Remplacer les données actuelles par celles de « ${f.name} » (${o.tx.length} transactions) ?`))return;
-  D={...blank(),...o};norm();changed();say("Import terminé — tu peux supprimer le fichier JSON en clair");
- }catch(err){say("Fichier JSON non reconnu")}
-};
+      <!-- ============ Bourse ============ -->
+      <div class="screen" data-screen="stocks">
+        <section class="section">
+          <h2 class="section__title">Positions <small id="positions-total"></small></h2>
+          <p class="section__intro">Calculées depuis le journal (PRU au prix moyen pondéré, frais inclus). Mets le cours à jour dans la ligne ; un cadre jaune signale un cours de plus de 7 jours.</p>
+          <div class="exchange-rates" id="exchange-rates" hidden></div>
+          <div class="toolbar" id="positions-filter" hidden>
+            <select id="positions-account-filter" aria-label="Filtrer les positions par compte"></select>
+          </div>
+          <ul class="list" id="positions-list"></ul>
+          <div class="breakdown" id="sector-breakdown"></div>
+        </section>
 
-/* ---------- calculs ---------- */
-function compute(){
- const order=D.tx.map((t,i)=>[t,i]).sort((a,b)=>a[0].date<b[0].date?-1:a[0].date>b[0].date?1:a[1]-b[1]).map(x=>x[0]);
- const pos=new Map(),acc={},lastFx={},used=new Set(),realA={},divA={},divYA={};let realized=0,divs=0,divY=0;const y=today().slice(0,4);
- for(const t of order){
-  const a=t.acct||"PEA";acc[a]=acc[a]||{cash:0,track:false,dep:0};const A=acc[a];
-  const q=num(t.qty),p=num(t.price),f=num(t.fees),m=num(t.amount),X=fxOf(t),c=t.ccy||"EUR";
-  if(c!=="EUR"){lastFx[c]=X;used.add(c)}
-  if(t.type==="achat"||t.type==="vente"){
-   const k=a+"|"+nk(t.name);let P=pos.get(k);if(!P){P={key:k,acct:a,name:t.name.trim(),nk:nk(t.name),qty:0,cost:0,costC:0,ccy:c,real:0,div:0};pos.set(k,P)}
-   if(t.type==="achat"){P.qty+=q;P.cost+=(q*p+f)/X;P.costC+=q*p+f;P.ccy=c;A.cash-=(q*p+f)/X}
-   else{const pru=P.qty>0?P.cost/P.qty:0,pruC=P.qty>0?P.costC/P.qty:0,qq=Math.min(q,P.qty),g=(q*p-f)/X-qq*pru;P.real+=g;realA[a]=(realA[a]||0)+g;P.cost-=qq*pru;P.costC-=qq*pruC;P.qty-=qq;A.cash+=(q*p-f)/X;if(P.qty<1e-9){P.qty=0;P.cost=0;P.costC=0}}
-  }else if(t.type==="dividende"){const me=m/X;A.cash+=me;divA[a]=(divA[a]||0)+me;if(t.date.startsWith(y))divYA[a]=(divYA[a]||0)+me;const P=pos.get(a+"|"+nk(t.name));if(P)P.div+=me}
-  else if(t.type==="depot"){A.cash+=m/X;A.track=true;A.dep+=m/X}
-  else if(t.type==="retrait"){A.cash-=m/X;A.track=true;A.dep-=m/X}
-  else if(t.type==="frais"){A.cash-=m/X}
- }
- const rate=c=>c==="EUR"?1:(num(D.fx?.[c]?.rate)||lastFx[c]||1);
- const open=[...pos.values()].filter(P=>P.qty>0).map(P=>{const pr=D.prices[P.nk];const price=pr&&pr.price!=null?num(pr.price):null;const valC=price!=null?P.qty*price:P.costC,val=price!=null?valC/rate(P.ccy):P.cost;return{...P,pru:P.cost/P.qty,pruC:P.costC/P.qty,price,upd:pr?.date,val,valC,sector:D.meta[P.nk]?.sector||""}});
- open.forEach(P=>{if(P.ccy!=="EUR")used.add(P.ccy);P.sh=shareOf(acctOwner(P.acct))});
- const sw=a=>shareOf(acctOwner(a));
- for(const a in realA)realized+=realA[a]*sw(a);
- for(const a in divA)divs+=divA[a]*sw(a);
- for(const a in divYA)divY+=divYA[a]*sw(a);
- const accVal={};open.forEach(P=>accVal[P.acct]=(accVal[P.acct]||0)+P.val);
- for(const a in acc)if(acc[a].track)accVal[a]=(accVal[a]||0)+acc[a].cash;
- const stocks=open.reduce((s,P)=>s+P.val*P.sh,0),inv=open.reduce((s,P)=>s+P.cost*P.sh,0);
- const cashAcc=Object.entries(acc).filter(([a,A])=>A.track&&sw(a)>0).map(([a,A])=>({name:"Espèces "+a,value:A.cash*sw(a),owner:acctOwner(a)}));
- const cats={Actions:stocks};
- cashAcc.forEach(c=>cats.Liquidités=(cats.Liquidités||0)+c.value);
- D.assets.forEach(x=>{const c=x.cat||"Autre";cats[c]=(cats[c]||0)+num(x.value)*shareOf(x.owner)});
- const gross=Object.values(cats).reduce((s,v)=>s+v,0),debts=D.debts.reduce((s,x)=>s+num(x.value)*shareOf(x.owner),0);
- return{order,open,acc,accVal,rate,used:[...used],lastFx,stocks,inv,realized,divs,divY,cashAcc,cats,gross,debts,net:gross-debts,names:[...new Set([...pos.values()].map(P=>P.name))]};
-}
+        <section class="section">
+          <h2 class="section__title">Comptes <small id="accounts-count"></small></h2>
+          <p class="section__intro">Tes enveloppes : PEA, compte-titres (Revolut, Boursorama…). Chaque opération du journal est rattachée à l'un d'eux.</p>
+          <ul class="list" id="accounts-list"></ul>
+          <button class="add-button" type="button" data-opens="account-form">Nouveau compte</button>
+          <form class="form-panel" id="account-form">
+            <label class="field">Nom<input name="name" required placeholder="ex. CTO Revolut" autocomplete="off"></label>
+            <label class="field">Type
+              <select name="type"><option>PEA</option><option>CTO</option><option>Autre</option></select>
+            </label>
+            <label class="field">Titulaire<select name="owner" data-owner-options></select></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter le compte</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
+        </section>
 
-/* ---------- affichage ---------- */
-function render(){
- if(!V.key)return;
- const t=compute();
- $("#net").textContent=eur.format(t.net);
- $("#netl").textContent=VIEW==="Foyer"?"Patrimoine net du foyer":"Patrimoine net · "+VIEW;
- $("#sub").textContent=`${eur.format(t.gross)} d'actifs − ${eur.format(t.debts)} de crédits`+(VIEW==="Foyer"?"":" · biens communs comptés pour moitié");
- const pos=Object.entries(t.cats).filter(([,v])=>v>0);
- $("#stk").innerHTML=t.gross>0?pos.map(([c,v])=>`<i style="width:${v/t.gross*100}%;background:${COL[c]||"var(--mut)"}" title="${esc(c)}"></i>`).join(""):"";
- $("#kS").textContent=eur.format(t.stocks);
- $("#kSd").textContent=t.open.length?`${t.open.length} ligne${t.open.length>1?"s":""} · ${eur.format(t.inv)} investis`:"Aucune ligne";
- const pl=t.stocks-t.inv;$("#kP").textContent=t.open.length?sg(pl):"–";$("#kP").className=cls(pl);$("#kPd").textContent=t.inv?pc(pl/t.inv*100):"";
- $("#kR").textContent=sg(t.realized);$("#kR").className=cls(t.realized);
- $("#kD").textContent=eur2.format(t.divs);$("#kDd").textContent=`dont ${eur2.format(t.divY)} en ${today().slice(0,4)}`;
- const ord=["Actions","Liquidités","Épargne","Immobilier","Autre"];
- $("#alloc").innerHTML=ord.filter(c=>t.cats[c]).map(c=>{const v=t.cats[c],w=t.gross>0?Math.max(0,v)/t.gross*100:0;return `<a class="al" href="#${c==="Actions"?"s-pos":"s-ast"}"><s style="background:${COL[c]}"></s><span>${esc(c)}</span><b>${eur.format(v)} · ${Math.round(w)} %</b><em><i style="width:${w}%;background:${COL[c]}"></i></em></a>`}).join("")
-  +(t.debts?`<a class="al" href="#s-dt"><s style="background:var(--down)"></s><span class="mut">Crédits</span><b>−${eur.format(t.debts)}</b><em><i style="width:${t.gross>0?Math.min(100,t.debts/t.gross*100):0}%;background:var(--down)"></i></em></a>`:"")
-  ||'<p class="lbl">Ajoute tes premières transactions plus bas.</p>';
+        <section class="section">
+          <h2 class="section__title">Journal des opérations <small id="transactions-count"></small></h2>
+          <button class="add-button" type="button" data-opens="transaction-form">Nouvelle opération</button>
+          <form class="form-panel" id="transaction-form">
+            <label class="field">Type
+              <select name="type" id="transaction-type"></select>
+            </label>
+            <label class="field">Date<input name="date" type="date" required></label>
+            <label class="field">Compte<select name="account" required></select></label>
+            <label class="field" data-transaction-field="security">Titre
+              <input name="security" list="security-suggestions" autocomplete="off" placeholder="ex. Legrand">
+            </label>
+            <label class="field" data-transaction-field="currency">Devise
+              <select name="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select>
+            </label>
+            <label class="field" data-transaction-field="exchangeRate">Taux : 1 € = …
+              <input name="exchangeRate" type="number" step="any" min="0" inputmode="decimal" placeholder="ex. 1,08">
+            </label>
+            <label class="field" data-transaction-field="quantity">Quantité
+              <input name="quantity" type="number" step="any" min="0" inputmode="decimal">
+            </label>
+            <label class="field" data-transaction-field="unitPrice"><span>Prix unitaire (<span data-currency-symbol>€</span>)</span>
+              <input name="unitPrice" type="number" step="any" min="0" inputmode="decimal">
+            </label>
+            <label class="field" data-transaction-field="fees"><span>Frais (<span data-currency-symbol>€</span>)</span>
+              <input name="fees" type="number" step="any" min="0" inputmode="decimal" placeholder="0">
+            </label>
+            <label class="field" data-transaction-field="amount"><span>Montant (<span data-currency-symbol>€</span>)</span>
+              <input name="amount" type="number" step="any" min="0" inputmode="decimal">
+            </label>
+            <label class="field" data-transaction-field="sector">Secteur
+              <input name="sector" list="sector-suggestions" autocomplete="off">
+            </label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+              <span class="form-panel__hint" id="transaction-hint"></span>
+            </div>
+          </form>
+          <div class="toolbar">
+            <input id="transactions-search" type="search" placeholder="Filtrer par titre, compte ou note" aria-label="Filtrer le journal">
+            <select id="transactions-type-filter" aria-label="Filtrer par type"></select>
+          </div>
+          <ul class="list" id="transactions-list"></ul>
+          <datalist id="security-suggestions"></datalist>
+          <datalist id="sector-suggestions"></datalist>
+        </section>
+      </div>
 
- // menu des comptes (formulaire + filtre des positions)
- const accOpts=D.accounts.map(a=>`<option value="${esc(a.name)}">${esc(a.name)}</option>`).join("");
- const keepA=fTx.acct.value;fTx.acct.innerHTML=accOpts;fTx.acct.value=D.accounts.some(a=>a.name===keepA)?keepA:(D.accounts[0]?.name||"");
- const pfv=$("#pf").value;$("#pf").innerHTML='<option value="">Tous les comptes</option>'+accOpts;$("#pf").value=D.accounts.some(a=>a.name===pfv)?pfv:"";
- $("#pfw").hidden=new Set(t.open.map(p=>p.acct)).size<2&&!$("#pf").value;
- const fa=$("#pf").value,shown=(fa?t.open.filter(p=>p.acct===fa):t.open).filter(p=>p.sh>0),shownV=shown.reduce((s,p)=>s+p.val,0);
- $("#hS").textContent=shown.length?eur.format(shownV)+(fa?" sur "+fa:""):"";
- $("#hC").textContent=D.accounts.length+" compte"+(D.accounts.length>1?"s":"");
- $("#lAcc").innerHTML=D.accounts.filter(a=>shareOf(a.owner)>0).map(a=>{
-  const ps=t.open.filter(p=>p.acct===a.name),v=ps.reduce((s,p)=>s+p.val,0),c=ps.reduce((s,p)=>s+p.cost,0),g=v-c,A=t.acc[a.name],n=D.tx.filter(x=>x.acct===a.name).length;
-  const bits=[a.kind,a.owner,ps.length?ps.length+" ligne"+(ps.length>1?"s":""):"aucune ligne",A&&A.track?"espèces "+eur2.format(A.cash):"",n+" opération"+(n>1?"s":"")].filter(Boolean);
-  return `<li class="row" data-acc="${esc(a.id)}"><div class="n">${esc(a.name)}<small>${esc(bits.join(" · "))}</small></div><span></span><div class="v">${eur.format(v+(A&&A.track?A.cash:0))}${ps.length?`<small class="${cls(g)}">${sg(g)}${c?" · "+pc(g/c*100):""}</small>`:""}</div><div class="acts"><button class="ic" type="button" data-act="edacc" aria-label="Modifier ${esc(a.name)}">${pen}</button><button class="ic" type="button" data-act="delacc" aria-label="Supprimer ${esc(a.name)}">${bin}</button></div></li>`}).join("");
- if(!document.activeElement?.dataset?.fx){
-  $("#fxw").hidden=!t.used.length;
-  $("#fxw").innerHTML=t.used.map(c=>{const r=D.fx[c],v=t.rate(c);return `<label class="px" title="${r?.date?"Taux du "+esc(fdate(r.date)):"Taux repris de ta dernière opération"}">Taux de change : 1 € = <input type="number" step="any" min="0" inputmode="decimal" data-fx="${esc(c)}" value="${esc(+v.toFixed(4))}" class="${!r||age(r.date)>7?"stale":""}" aria-label="Taux euro ${esc(c)}"> ${esc(c)}</label>`}).join("");
- }
- if(!priceFocus){
-  const P=[...shown].sort((a,b)=>b.val-a.val);
-  $("#lPos").innerHTML=P.length?P.map(p=>{const g=p.val-p.cost,w=t.stocks?p.val/t.stocks*100:0,has=p.price!=null;
-   const fc=p.ccy!=="EUR",gC=p.valC-p.costC;
-   return `<li class="row" data-nk="${esc(p.nk)}"><div class="n">${esc(p.name)}<small>${esc(p.acct)} · ${esc(p.qty.toLocaleString("fr-FR"))} × PRU ${fc?esc(money(p.pruC,p.ccy))+" ("+esc(eur2.format(p.pru))+")":esc(eur2.format(p.pru))}${p.sector?" · "+esc(p.sector):""}${p.div?" · div. "+esc(eur2.format(p.div)):""}</small></div>
-   <label class="px">Cours${fc?" "+esc(SYM[p.ccy]||p.ccy):""} <input type="number" step="any" min="0" inputmode="decimal" data-price class="${!has||age(p.upd)>7?"stale":""}" value="${has?esc(p.price):""}" placeholder="à saisir" aria-label="Cours de ${esc(p.name)}" title="${p.upd?"Mis à jour le "+esc(fdate(p.upd)):"Cours jamais saisi"}"></label>
-   <div class="v">${eur.format(p.val)}<small class="${cls(g)}">${sg(g)} · ${pc(g/p.cost*100)}</small>${fc?`<small class="mut" title="Performance dans la devise du titre, hors effet de change">${esc(money(p.valC,p.ccy))} · ${pc(p.costC?gC/p.costC*100:0)} en ${esc(p.ccy)}</small>`:""}</div>
-   <div class="acts"><button class="ic" type="button" data-act="sec" aria-label="Secteur de ${esc(p.name)}" title="Changer le secteur">${pen}</button></div>
-   <div class="w"><i style="width:${w}%"></i></div></li>`}).join(""):'<li class="empty">Aucune position ouverte.</li>';
- }
- const sec={};shown.forEach(p=>{const k=p.sector||"Non classé";sec[k]=(sec[k]||0)+p.val});
- const se=Object.entries(sec).sort((a,b)=>b[1]-a[1]);
- $("#sect").innerHTML=se.length&&!(se.length===1&&se[0][0]==="Non classé")?'<div class="lbl">Par secteur</div>'+se.map(([k,v])=>{const w=t.stocks?v/t.stocks*100:0;const w2=shownV?v/shownV*100:0;return `<div class="sct"><span>${esc(k)}</span><em><i style="width:${w2}%"></i></em><b>${Math.round(w2)} %</b></div>`}).join(""):"";
- $("#nml").innerHTML=t.names.map(n=>`<option value="${esc(n)}">`).join("");
+      <!-- ============ Relevés et comptes ============ -->
+      <div class="screen" data-screen="statements">
+        <section class="section">
+          <h2 class="section__title">Relevé du mois</h2>
+          <p class="section__intro">Chaque mois, reporte le solde de chaque compte et le restant dû des crédits. Les comptes-titres sont calculés depuis le journal de la Bourse.</p>
+          <div class="toolbar">
+            <label class="inline-field">Mois <input type="month" id="statement-month"></label>
+            <label class="inline-field">Date du relevé <input type="date" id="statement-date"></label>
+          </div>
+          <form id="statement-form">
+            <div id="statement-rows"></div>
+            <div class="toolbar">
+              <button class="button button--primary" type="submit" id="statement-save-button">Enregistrer le relevé</button>
+              <button class="button" type="button" id="statement-delete-button" hidden>Supprimer ce relevé</button>
+              <span class="muted" id="statement-total"></span>
+            </div>
+          </form>
+        </section>
 
- const q=$("#q").value.trim().toLowerCase(),qt=$("#qt").value;
- const L=[...t.order].reverse().filter(x=>(!qt||x.type===qt)&&(!q||[x.name,x.acct,x.note].join(" ").toLowerCase().includes(q)));
- $("#hT").textContent=D.tx.length?D.tx.length+" opération"+(D.tx.length>1?"s":""):"";
- $("#lTx").innerHTML=L.length?L.slice(0,300).map(x=>{const q=num(x.qty),p=num(x.price),f=num(x.fees),m=num(x.amount);
-  const X=fxOf(x),c=x.ccy||"EUR",fc=c!=="EUR";
-  const fx=({achat:-(q*p+f),vente:q*p-f,dividende:m,depot:m,retrait:-m,frais:-m}[x.type]||0)/X;
-  let det=x.type==="achat"||x.type==="vente"?`${q.toLocaleString("fr-FR")} × ${money(p,c)}${f?" + "+money(f,c)+" de frais":""}`:(fc&&m?money(m,c):"");
-  if(fc)det+=` · 1 € = ${X.toLocaleString("fr-FR",{maximumFractionDigits:4})} ${c}`;
-  return `<li class="row" data-id="${esc(x.id)}"><div class="n"><span class="tag ${esc(x.type)}">${esc(TL[x.type]||x.type)}</span>${esc(x.name||x.note||"")}<small>${esc(fdate(x.date))} · ${esc(x.acct)}${det?" · "+esc(det):""}${x.name&&x.note?" · "+esc(x.note):""}</small></div><span></span><div class="v ${cls(fx)}">${sg(fx,eur2)}</div><div class="acts"><button class="ic" type="button" data-act="edtx" aria-label="Modifier">${pen}</button><button class="ic" type="button" data-act="deltx" aria-label="Supprimer">${bin}</button></div></li>`}).join("")+(L.length>300?'<li class="empty">300 opérations affichées — filtre pour voir les autres.</li>':""):'<li class="empty">Aucune opération.</li>';
+        <section class="section">
+          <h2 class="section__title">Évolution <small id="evolution-summary"></small></h2>
+          <p class="section__intro">Un relevé par mois. La moyenne porte sur les mois relevés.</p>
+          <div class="toolbar"><select id="evolution-year" aria-label="Année"></select></div>
+          <div class="table-scroll"><table class="data-table" id="evolution-table"></table></div>
+        </section>
 
- const simple=(k,el,h,list,neg,extra=[])=>{
-  const all=[...extra,...list];
-  list=list.filter(x=>shareOf(x.owner)>0);const all2=[...extra,...list];
-  $(h).textContent=all2.length?(neg?"−":"")+eur.format(extra.reduce((s,x)=>s+num(x.value),0)+list.reduce((s,x)=>s+num(x.value)*shareOf(x.owner),0)):"";
-  $(el).innerHTML=all.length?extra.map(x=>`<li class="row"><div class="n">${esc(x.name)}<small>Liquidités · calculé depuis le journal</small></div><span></span><div class="v">${eur2.format(x.value)}</div><div class="acts"></div></li>`).join("")
-   +[...list].sort((a,b)=>num(b.value)-num(a.value)).map(x=>`<li class="row" data-k="${k}" data-id="${esc(x.id)}"><div class="n">${esc(x.name)}<small>${esc([x.owner,x.inst,x.cat,x.note,x.upd?"maj "+fdate(x.upd):""].filter(Boolean).join(" · "))}</small></div><span></span><div class="v">${neg?"−":""}${eur.format(num(x.value))}</div><div class="acts"><button class="ic" type="button" data-act="ed" aria-label="Modifier ${esc(x.name)}">${pen}</button><button class="ic" type="button" data-act="del" aria-label="Supprimer ${esc(x.name)}">${bin}</button></div></li>`).join(""):'<li class="empty">Rien pour l\'instant.</li>';
- };
- simple("assets","#lAst","#hA",D.assets,false,t.cashAcc);
- simple("debts","#lDt","#hD",D.debts,true);
+        <section class="section">
+          <h2 class="section__title">Épargne et autres actifs <small id="assets-total"></small></h2>
+          <p class="section__intro">Livrets, LEP, immobilier, véhicules… Les espèces des comptes-titres sont calculées depuis le journal dès qu'un versement y est noté.</p>
+          <ul class="list" id="assets-list"></ul>
+          <button class="add-button" type="button" data-opens="asset-form">Ajouter un actif</button>
+          <form class="form-panel" id="asset-form">
+            <label class="field">Nom<input name="name" required placeholder="ex. LEP" autocomplete="off"></label>
+            <label class="field">Titulaire<select name="owner" data-owner-options></select></label>
+            <label class="field">Établissement<input name="institution" autocomplete="off" placeholder="ex. Boursorama"></label>
+            <label class="field">Catégorie<select name="category" id="asset-category"></select></label>
+            <label class="field">Valeur (€)<input name="value" type="number" step="any" required inputmode="decimal"></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
+        </section>
 
- renderHist();renderModules(t);
-}
+        <section class="section">
+          <h2 class="section__title">Crédits <small id="debts-total"></small></h2>
+          <p class="section__intro">Capital restant dû, à reprendre sur ton tableau d'amortissement.</p>
+          <ul class="list" id="debts-list"></ul>
+          <button class="add-button" type="button" data-opens="debt-form">Ajouter un crédit</button>
+          <form class="form-panel" id="debt-form">
+            <label class="field">Nom<input name="name" required placeholder="ex. Prêt immobilier" autocomplete="off"></label>
+            <label class="field">Titulaire<select name="owner" data-owner-options></select></label>
+            <label class="field">Établissement<input name="institution" autocomplete="off" placeholder="ex. Crédit Agricole"></label>
+            <label class="field">Restant dû (€)<input name="balance" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
+        </section>
 
-/* ---------- cours ---------- */
-$("#lPos").addEventListener("focusin",e=>{if(e.target.matches("[data-price]"))priceFocus=true});
-$("#lPos").addEventListener("focusout",e=>{if(e.target.matches("[data-price]")){priceFocus=false;setTimeout(render,0)}});
-$("#lPos").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-price]"))e.target.blur()});
-$("#lPos").addEventListener("change",e=>{
- const i=e.target;if(!i.matches("[data-price]"))return;const k=i.closest("li").dataset.nk;
- const v=i.value.trim()===""?null:num(i.value);if(v===(D.prices[k]?.price??null))return;
- D.prices[k]={price:v,date:today()};i.classList.remove("stale");priceFocus=true;changed();priceFocus=document.activeElement===i;
-});
-$("#fxw").addEventListener("change",e=>{const i=e.target;if(!i.dataset.fx)return;const v=num(i.value);if(!(v>0))return;D.fx[i.dataset.fx]={rate:v,date:today()};i.classList.remove("stale");i.blur();changed()});
-$("#fxw").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.fx)e.target.blur()});
-$("#lPos").addEventListener("click",e=>{
- const b=e.target.closest("[data-act=sec]");if(!b)return;const k=b.closest("li").dataset.nk;
- const s=prompt("Secteur",D.meta[k]?.sector||"");if(s==null)return;D.meta[k]={...(D.meta[k]||{}),sector:s.trim()};changed();
-});
+        <section class="section">
+          <h2 class="section__title">Foyer</h2>
+          <p class="section__intro">Les titulaires des comptes. Dans la vue d'une personne, ce qui est « Commun » compte pour moitié.</p>
+          <form class="form-panel form-panel--always-open" id="household-form">
+            <label class="field field--wide">Membres du foyer, séparés par des virgules
+              <input name="people" required autocomplete="off">
+            </label>
+            <div class="form-panel__actions"><button class="button button--primary" type="submit">Enregistrer</button></div>
+          </form>
+        </section>
+      </div>
 
-/* ---------- journal ---------- */
-const fTx=$("#fTx");
-function showFields(){
- const ty=$("#txType").value,on=FIELDS[ty],cc=on.includes("ccy")?fTx.ccy.value:"EUR";
- fTx.querySelectorAll("[data-f]").forEach(l=>{let v=on.includes(l.dataset.f);if(l.dataset.f==="fx"&&cc==="EUR")v=false;l.hidden=!v;const i=l.querySelector("input,select");i.required=v&&["name","qty","price","amount","fx"].includes(l.dataset.f)});
- fTx.querySelectorAll(".cu").forEach(u=>u.textContent=SYM[cc]||cc);
-}
-function fillFx(){const c=fTx.ccy.value;if(c!=="EUR"&&!fTx.fx.value){const v=compute().rate(c);if(v!==1)fTx.fx.value=+v.toFixed(4)}}
-function hint(){
- const ty=$("#txType").value,q=num(fTx.qty.value),p=num(fTx.price.value),f=num(fTx.fees.value),c=fTx.ccy.value,X=c==="EUR"?1:num(fTx.fx.value);
- const tot=ty==="achat"?q*p+f:q*p-f;
- $("#txHint").textContent=(ty==="achat"||ty==="vente")&&q&&p?`Montant ${ty==="achat"?"débité":"crédité"} : ${money(tot,c)}${c!=="EUR"&&X?" ≈ "+eur2.format(tot/X):""}`:"";
-}
-function resetTx(){fTx.reset();fTx.date.value=today();fTx.acct.value=D.accounts[0]?.name||"";delete editing.tx;fTx.classList.remove("on");$("#txGo").textContent="Ajouter";fTx.querySelector("[data-cancel]").hidden=true;showFields();hint()}
-$("#txType").onchange=()=>{showFields();hint()};
-fTx.ccy.onchange=()=>{fillFx();showFields();hint()};
-fTx.name.addEventListener("change",()=>{if(editing.tx)return;const c=D.meta[nk(fTx.name.value)]?.ccy;if(c&&c!==fTx.ccy.value){fTx.ccy.value=c;fTx.fx.value="";fillFx();showFields();hint()}});
-fTx.addEventListener("input",hint);
-fTx.querySelector("[data-cancel]").onclick=resetTx;
-fTx.addEventListener("submit",e=>{
- e.preventDefault();const ty=$("#txType").value,on=FIELDS[ty];
- const o={id:editing.tx||uid(),type:ty,date:fTx.date.value,acct:fTx.acct.value.trim()||"PEA",note:fTx.note.value.trim()};
- on.forEach(f=>{if(f==="sector")return;o[f]=f==="name"?fTx.name.value.trim():f==="ccy"?fTx.ccy.value:num(fTx[f].value)});
- if(!o.ccy||o.ccy==="EUR"){delete o.ccy;delete o.fx}else if(!(o.fx>0)){say("Indique le taux de change du jour de l'opération");return}
- if(ty==="achat")D.meta[nk(o.name)]={...(D.meta[nk(o.name)]||{}),ccy:o.ccy||"EUR"};
- if(ty==="vente"){
-  const held=compute().open.find(P=>P.acct===o.acct&&P.nk===nk(o.name));
-  const own=editing.tx?D.tx.find(x=>x.id===editing.tx):null;const back=own&&own.type==="vente"&&nk(own.name)===nk(o.name)?num(own.qty):0;
-  if(!held&&!back||o.qty>(held?.qty||0)+back+1e-9){say(`Tu ne détiens que ${((held?.qty||0)+back).toLocaleString("fr-FR")} ${o.name} sur ${o.acct}`);return}
- }
- if(ty==="achat"&&fTx.sector.value.trim())D.meta[nk(o.name)]={...(D.meta[nk(o.name)]||{}),sector:fTx.sector.value.trim()};
- if(ty==="achat"&&num(fTx.price.value)&&!D.prices[nk(o.name)])D.prices[nk(o.name)]={price:o.price,date:o.date};
- const i=D.tx.findIndex(x=>x.id===o.id);if(i>=0)D.tx[i]=o;else D.tx.push(o);
- say((i>=0?"Modifié : ":"Ajouté : ")+TL[ty]+(o.name?" "+o.name:""));resetTx();changed();
-});
-$("#q").oninput=render;$("#qt").onchange=render;$("#pf").onchange=render;
-const fAcc=$("#fAcc");
-function resetAcc(){fAcc.reset();delete editing.acc;fAcc.classList.remove("on");fAcc.querySelector(".pri").textContent="Ajouter le compte";fAcc.querySelector("[data-cancel]").hidden=true}
-fAcc.querySelector("[data-cancel]").onclick=resetAcc;
-fAcc.addEventListener("submit",e=>{
- e.preventDefault();const name=fAcc.name.value.trim(),kind=fAcc.kind.value;if(!name)return;
- const cur=D.accounts.find(a=>a.id===editing.acc);
- if(D.accounts.some(a=>a!==cur&&a.name.toLowerCase()===name.toLowerCase())){say("Un compte porte déjà ce nom");return}
- const owner=fAcc.owner.value;if(cur){const old=cur.name;cur.name=name;cur.kind=kind;cur.owner=owner;if(old!==name){D.tx.forEach(x=>{if(x.acct===old)x.acct=name});if($("#pf").value===old)$("#pf").value=""}say("Compte modifié : "+name)}
- else{D.accounts.push({id:uid(),name,kind,owner});say("Compte ajouté : "+name)}
- resetAcc();changed();
-});
-$("#lAcc").addEventListener("click",e=>{
- const b=e.target.closest("button[data-act]");if(!b)return;const id=b.closest("li").dataset.acc,a=D.accounts.find(x=>x.id===id);if(!a)return;
- if(b.dataset.act==="edacc"){editing.acc=id;fAcc.name.value=a.name;fAcc.kind.value=a.kind;fAcc.owner.value=a.owner||D.people[0];fAcc.classList.add("on");fAcc.querySelector(".pri").textContent="Enregistrer";fAcc.querySelector("[data-cancel]").hidden=false;fAcc.scrollIntoView({block:"center",behavior:"smooth"});fAcc.name.focus({preventScroll:true})}
- if(b.dataset.act==="delacc"){
-  const n=D.tx.filter(x=>x.acct===a.name).length;
-  if(n){say(`Impossible : ${n} opération${n>1?"s":""} sur ${a.name}`);return}
-  if(D.accounts.length<2){say("Garde au moins un compte");return}
-  const i=D.accounts.indexOf(a);D.accounts.splice(i,1);changed();say("Compte supprimé : "+a.name,()=>{D.accounts.splice(i,0,a);changed()});
- }
-});
+      <!-- ============ Budget ============ -->
+      <div class="screen" data-screen="budget">
+        <section class="section">
+          <h2 class="section__title">Budget mensuel <small id="budget-count"></small></h2>
+          <p class="section__intro">Le budget prévisionnel du foyer, par mois.</p>
+          <div class="stat-grid stat-grid--wide" id="budget-stats"></div>
+          <div id="budget-sections"></div>
+          <button class="add-button" type="button" data-opens="budget-form">Ajouter une ligne</button>
+          <form class="form-panel" id="budget-form">
+            <label class="field">Rubrique<select name="section" id="budget-section"></select></label>
+            <label class="field">Libellé<input name="label" required autocomplete="off" placeholder="ex. Prêt immobilier"></label>
+            <label class="field">Montant mensuel (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
+        </section>
+      </div>
 
-/* ---------- actifs, crédits ---------- */
-const FORMS={assets:"#fAst",debts:"#fDt"};
-function resetForm(k){const f=$(FORMS[k]);f.reset();delete editing[k];f.classList.remove("on");f.querySelector(".pri").textContent="Ajouter";f.querySelector("[data-cancel]").hidden=true}
-Object.entries(FORMS).forEach(([k,sel])=>{
- const f=$(sel);f.querySelector("[data-cancel]").onclick=()=>resetForm(k);
- f.addEventListener("submit",e=>{
-  e.preventDefault();const o={id:editing[k]||uid(),name:f.name.value.trim(),value:num(f.value.value),note:f.note.value.trim(),upd:today()};
-  if(f.cat)o.cat=f.cat.value;o.owner=f.owner.value;o.inst=f.inst.value.trim();const prev=D[k].find(x=>x.id===o.id);if(prev)o.hist=prev.hist;
-  const i=D[k].findIndex(x=>x.id===o.id);if(i>=0)D[k][i]=o;else D[k].push(o);
-  say((i>=0?"Modifié : ":"Ajouté : ")+o.name);resetForm(k);changed();
- });
-});
-$("main").addEventListener("click",e=>{
- const b=e.target.closest("button[data-act]");if(!b||b.dataset.act==="sec")return;const a=b.dataset.act;
- if(a==="delsnap"){const d=b.closest(".h").dataset.date,i=D.snaps.findIndex(x=>x.date===d),h=D.snaps[i];D.snaps.splice(i,1);changed();say("Point supprimé",()=>{D.snaps.push(h);changed()});return}
- const li=b.closest("li");if(!li)return;const id=li.dataset.id;
- if(a==="deltx"){const i=D.tx.findIndex(x=>x.id===id),x=D.tx[i];D.tx.splice(i,1);changed();say("Opération supprimée",()=>{D.tx.splice(i,0,x);changed()});return}
- if(a==="edtx"){const x=D.tx.find(x=>x.id===id);if(!x)return;resetTx();editing.tx=id;$("#txType").value=x.type;showFields();
-  ["date","acct","name","qty","price","fees","amount","note","fx"].forEach(f=>{if(fTx[f])fTx[f].value=x[f]??""});fTx.ccy.value=x.ccy||"EUR";showFields();fTx.sector.value=D.meta[nk(x.name)]?.sector||"";
-  fTx.classList.add("on");$("#txGo").textContent="Enregistrer";fTx.querySelector("[data-cancel]").hidden=false;hint();fTx.scrollIntoView({block:"center",behavior:"smooth"});return}
- const k=li.dataset.k;if(!k)return;const i=D[k].findIndex(x=>x.id===id),x=D[k][i];
- if(a==="del"){D[k].splice(i,1);changed();say("Supprimé : "+x.name,()=>{D[k].splice(i,0,x);changed()})}
- if(a==="ed"){const f=$(FORMS[k]);editing[k]=id;for(const el of f.elements){if(el.name&&el.name in x)el.value=x[el.name]??""}
-  f.classList.add("on");f.querySelector(".pri").textContent="Enregistrer";f.querySelector("[data-cancel]").hidden=false;f.scrollIntoView({block:"center",behavior:"smooth"})}
-});
-$("#snap").onclick=()=>{showTab("patrimoine");$("#relM").value=ym();relLoad();$("#s-rel").scrollIntoView({behavior:"smooth"})};
-/* ---------- onglets et vue ---------- */
-function showTab(tab){
- if(!document.querySelector(`[data-tab="${tab}"]`))tab="synthese";TAB=tab;
- document.querySelectorAll("[data-view]").forEach(e=>e.hidden=e.dataset.view!==tab);
- document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
- try{history.replaceState(null,"","#"+tab)}catch(e){}
- if(tab==="patrimoine")relLoad();
-}
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){showTab(b.dataset.tab);window.scrollTo(0,0)}});
-$("#who").onchange=()=>{VIEW=$("#who").value;render()};
+      <!-- ============ Remboursements entre proches ============ -->
+      <div class="screen" data-screen="family-debts">
+        <section class="section">
+          <h2 class="section__title">Remboursements entre proches</h2>
+          <p class="section__intro">Ce que tu dois à un proche, ou l'inverse, et le suivi des virements.</p>
+          <div class="stat-grid stat-grid--wide" id="family-debt-stats"></div>
+          <ul class="list" id="family-debts-list"></ul>
+          <button class="add-button" type="button" data-opens="family-debt-form">Nouvelle dette</button>
+          <form class="form-panel" id="family-debt-form">
+            <label class="field">Objet<input name="label" required autocomplete="off" placeholder="ex. Notaire"></label>
+            <label class="field">Qui doit<input name="debtor" list="people-suggestions" required autocomplete="off"></label>
+            <label class="field">À qui<input name="creditor" list="people-suggestions" required autocomplete="off"></label>
+            <label class="field">Montant dû (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter la dette</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
 
-/* ---------- relevé mensuel ---------- */
-const relItems=()=>[...D.assets.map(x=>({...x,pas:false})),...D.debts.map(x=>({...x,pas:true}))];
-// valeur d'un relevé : actifs - passifs + comptes-titres, selon la vue
-function relNet(r){
- if(!r)return null;let n=0;
- for(const x of D.assets)if(r.items?.[x.id]!=null)n+=num(r.items[x.id])*shareOf(x.owner);
- for(const x of D.debts)if(r.items?.[x.id]!=null)n-=num(r.items[x.id])*shareOf(x.owner);
- for(const a in r.stocks||{})n+=num(r.stocks[a])*shareOf(acctOwner(a));
- return n;
-}
-function relLoad(){
- if(!V.key)return;
- const M=$("#relM").value||ym(),r=D.rel[M],t=compute();
- $("#relD").value=r?.date||(M===ym()?today():M+"-28");
- $("#relDel").hidden=!r;$("#relGo").textContent=r?"Mettre à jour le relevé de "+mlabel(M):"Enregistrer le relevé de "+mlabel(M);
- const it=relItems();let h="";
- for(const o of owners()){
-  const accs=D.accounts.filter(a=>(a.owner||D.people[0])===o&&(t.accVal[a.name]!=null||r?.stocks?.[a.name]!=null));
-  const mine=it.filter(x=>x.owner===o);if(!accs.length&&!mine.length)continue;
-  h+=`<div class="rgrp">${esc(o)}</div>`;
-  if(accs.length){h+='<div class="rsub">Comptes-titres (calculés)</div>'+accs.map(a=>{const v=r?.stocks?.[a.name]??t.accVal[a.name]??0;return `<div class="rl"><span>${esc(a.name)}<small>${esc(a.kind)} · positions${t.acc[a.name]?.track?" + espèces":""}</small></span><span class="ro">${esc(eur.format(v))}</span></div>`}).join("")}
-  const groups=[...new Set(mine.filter(x=>!x.pas).map(x=>x.cat||"Autre"))];
-  for(const g of groups)h+=`<div class="rsub">${esc(g)}</div>`+mine.filter(x=>!x.pas&&(x.cat||"Autre")===g).map(rlRow).join("");
-  const pas=mine.filter(x=>x.pas);if(pas.length)h+='<div class="rsub">Passifs (restant dû)</div>'+pas.map(rlRow).join("");
- }
- function rlRow(x){const v=r?.items?.[x.id]??num(x.value);return `<label class="rl${x.pas?" pas":""}"><span>${esc(x.name)}<small>${esc([x.inst,x.note].filter(Boolean).join(" · "))}</small></span><input type="number" step="any" inputmode="decimal" data-rid="${esc(x.id)}" value="${esc(+v.toFixed(2))}" aria-label="${esc(x.name)}"></label>`}
- $("#relRows").innerHTML=h||'<p class="empty">Ajoute d\'abord tes comptes d\'épargne et tes crédits plus bas, ou des comptes-titres dans la Bourse.</p>';
- relSum();
-}
-function relSum(){
- const t=compute();let n=0;
- $("#relRows").querySelectorAll("[data-rid]").forEach(i=>{const id=i.dataset.rid,a=D.assets.find(x=>x.id===id),d=D.debts.find(x=>x.id===id),v=num(i.value);if(a)n+=v;if(d)n-=v});
- const r=D.rel[$("#relM").value];for(const a in (r?.stocks||t.accVal))n+=num((r?.stocks||t.accVal)[a]);
- $("#relSum").textContent="Patrimoine net du foyer : "+eur.format(n);
-}
-$("#relM").onchange=relLoad;
-$("#relRows").addEventListener("input",relSum);
-$("#fRel").addEventListener("submit",e=>{
- e.preventDefault();const M=$("#relM").value;if(!M){say("Choisis un mois");return}
- const t=compute(),old=D.rel[M],rec={date:$("#relD").value||today(),items:{},stocks:{}};
- $("#relRows").querySelectorAll("[data-rid]").forEach(i=>{if(i.value.trim()!=="")rec.items[i.dataset.rid]=num(i.value)});
- // comptes-titres : valeur actuelle pour le mois en cours, sinon on garde celle déjà relevée
- const keep=old?.stocks&&M<ym();for(const a in t.accVal)rec.stocks[a]=Math.round((keep&&old.stocks[a]!=null?old.stocks[a]:t.accVal[a])*100)/100;
- if(keep)for(const a in old.stocks)if(rec.stocks[a]==null)rec.stocks[a]=old.stocks[a];
- D.rel[M]=rec;
- const latest=Object.keys(D.rel).sort().pop();
- if(M===latest)for(const id in rec.items){const x=D.assets.find(y=>y.id===id)||D.debts.find(y=>y.id===id);if(x){x.value=rec.items[id];x.upd=rec.date}}
- $("#evoY").value=M.slice(0,4);changed();relLoad();say("Relevé de "+mlabel(M)+" enregistré");
-});
-$("#relDel").onclick=()=>{const M=$("#relM").value,r=D.rel[M];if(!r)return;delete D.rel[M];changed();relLoad();say("Relevé de "+mlabel(M)+" supprimé",()=>{D.rel[M]=r;changed();relLoad()})};
+          <h3 class="section__subtitle">Journal des remboursements</h3>
+          <button class="add-button" type="button" data-opens="repayment-form">Nouveau virement</button>
+          <form class="form-panel" id="repayment-form">
+            <label class="field">Dette<select name="debtId" required></select></label>
+            <label class="field">Date<input name="date" type="date" required></label>
+            <label class="field">Montant (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field">Note<input name="note" autocomplete="off"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter le virement</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
+          <ul class="list" id="repayments-list"></ul>
+          <datalist id="people-suggestions"></datalist>
+        </section>
+      </div>
 
-/* ---------- tableau d'évolution ---------- */
-function renderEvo(){
- const years=[...new Set([...Object.keys(D.rel).map(m=>m.slice(0,4)),today().slice(0,4)])].sort().reverse();
- const yv=$("#evoY").value;$("#evoY").innerHTML=years.map(y=>`<option>${y}</option>`).join("");$("#evoY").value=years.includes(yv)?yv:years[0];
- const Y=$("#evoY").value,months=Array.from({length:12},(_,i)=>Y+"-"+String(i+1).padStart(2,"0")),R=months.map(m=>D.rel[m]),has=R.map(Boolean);
- const n=has.filter(Boolean).length;$("#hE").textContent=n?n+" relevé"+(n>1?"s":"")+" en "+Y:"";
- if(!n){$("#evo").innerHTML='<tbody><tr><td class="empty">Aucun relevé en '+esc(Y)+'. Fais ton premier relevé ci-dessus.</td></tr></tbody>';return}
- const f=v=>v==null?"–":eur.format(v);
- const avg=vals=>{const k=vals.filter(v=>v!=null);return k.length?k.reduce((s,v)=>s+v,0)/k.length:null};
- const row=(label,small,vals,cls="")=>`<tr class="${cls}"><td>${esc(label)}${small?`<small>${esc(small)}</small>`:""}</td>${vals.map((v,i)=>`<td>${has[i]?f(v):""}</td>`).join("")}<td class="avg">${f(avg(vals.filter((v,i)=>has[i])))}</td></tr>`;
- let body="";const totA=months.map(()=>0),totP=months.map(()=>0);
- for(const o of owners()){
-  const sh=shareOf(o);if(!sh)continue;
-  const accs=D.accounts.filter(a=>(a.owner||D.people[0])===o&&R.some(r=>r?.stocks?.[a.name]!=null));
-  const as=D.assets.filter(x=>x.owner===o&&R.some(r=>r?.items?.[x.id]!=null)),ds=D.debts.filter(x=>x.owner===o&&R.some(r=>r?.items?.[x.id]!=null));
-  if(!accs.length&&!as.length&&!ds.length)continue;
-  body+=`<tr class="grp"><td colspan="${months.length+2}">${esc(o)}${sh<1?" (pour moitié)":""}</td></tr>`;
-  for(const a of accs){const v=R.map(r=>r?.stocks?.[a.name]!=null?num(r.stocks[a.name])*sh:null);v.forEach((x,i)=>{if(x!=null)totA[i]+=x});body+=row(a.name,a.kind,v)}
-  for(const x of as){const v=R.map(r=>r?.items?.[x.id]!=null?num(r.items[x.id])*sh:null);v.forEach((y,i)=>{if(y!=null)totA[i]+=y});body+=row(x.name,[x.inst,x.cat].filter(Boolean).join(" · "),v)}
-  for(const x of ds){const v=R.map(r=>r?.items?.[x.id]!=null?num(r.items[x.id])*sh:null);v.forEach((y,i)=>{if(y!=null)totP[i]+=y});body+=row(x.name,[x.inst,"passif"].filter(Boolean).join(" · "),v,"pas")}
- }
- const net=months.map((m,i)=>has[i]?totA[i]-totP[i]:null);
- const prevM=m=>{let[y,mm]=m.split("-").map(Number);mm--;if(!mm){mm=12;y--}return y+"-"+String(mm).padStart(2,"0")};
- const varr=months.map((m,i)=>{if(!has[i])return null;const p=D.rel[prevM(m)];return p?net[i]-relNet(p):null});
- const pct=months.map((m,i)=>{const p=D.rel[prevM(m)];const pn=p?relNet(p):null;return varr[i]!=null&&pn?varr[i]/Math.abs(pn)*100:null});
- const dates=R.map(r=>r?.date?fdate(r.date).slice(0,5):"");
- $("#evo").innerHTML=`<thead><tr><th>Mois</th>${months.map((m,i)=>`<th>${MOIS[i]}${dates[i]?`<br><small>${dates[i]}</small>`:""}</th>`).join("")}<th class="avg">Moyenne</th></tr></thead><tbody>${body}
- ${row("Total actifs","",totA.map((v,i)=>has[i]?v:null),"tot")}${row("Total passifs","",totP.map((v,i)=>has[i]?v:null),"pas")}${row("Patrimoine net",VIEW==="Foyer"?"foyer":VIEW,net,"net")}
- <tr class="sub"><td>Variation sur un mois</td>${varr.map(v=>`<td class="${v==null?"":cls(v)}">${v==null?"":sg(v)}</td>`).join("")}<td class="avg">${(()=>{const a=avg(varr);return a==null?"–":sg(a)})()}</td></tr>
- <tr class="sub"><td>Progression</td>${pct.map(v=>`<td class="${v==null?"":cls(v)}">${v==null?"":pc(v)}</td>`).join("")}<td class="avg"></td></tr></tbody>`;
-}
-$("#evoY").onchange=renderEvo;
+      <!-- ============ Revenus ============ -->
+      <div class="screen" data-screen="income">
+        <section class="section">
+          <h2 class="section__title">Revenus <small id="income-summary"></small></h2>
+          <p class="section__intro">Le net imposable de la fiche de paie et le net versé, mois par mois. Touche un montant du tableau pour le modifier.</p>
+          <form class="form-panel form-panel--always-open" id="income-form">
+            <label class="field">Mois<input name="month" type="month" required></label>
+            <label class="field">Personne<select name="person" data-people-options></select></label>
+            <label class="field">Net imposable (€)<input name="taxable" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field">Net versé (€)<input name="net" type="number" step="any" min="0" inputmode="decimal"></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off" placeholder="ex. prime, 13e mois"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" id="income-save-button">Enregistrer</button>
+              <button class="button" type="button" id="income-delete-button" hidden>Supprimer ce mois</button>
+            </div>
+          </form>
+          <div class="toolbar"><select id="income-year" aria-label="Année"></select></div>
+          <div class="stat-grid stat-grid--wide" id="income-stats"></div>
+          <div class="table-scroll"><table class="data-table" id="income-table"></table></div>
+        </section>
+      </div>
 
-/* ---------- synthèse : historique ---------- */
-function renderHist(){
- const H=Object.keys(D.rel).sort().reverse().map(m=>({key:m,label:mlabel(m),net:relNet(D.rel[m]),rel:true}));
- const months=new Set(H.map(h=>h.key));
- D.snaps.forEach(s=>{if(!months.has(s.date.slice(0,7)))H.push({key:s.date,label:fdate(s.date),net:num(s.net),snap:s.date})});
- H.sort((a,b)=>a.key<b.key?1:-1);
- const mx=Math.max(1,...H.map(h=>Math.abs(h.net)));
- $("#hist").innerHTML=H.length?H.slice(0,36).map((h,i)=>{const pv=H[i+1],d=pv?h.net-pv.net:null;return `<div class="h" ${h.snap?`data-date="${esc(h.snap)}"`:""}><span>${esc(h.label)}</span><em><i style="width:${Math.max(0,h.net)/mx*100}%"></i></em><b>${eur.format(h.net)}${d!==null?`<small class="${cls(d)}">${sg(d)}</small>`:""}</b>${h.snap?`<button class="ic" type="button" data-act="delsnap" aria-label="Supprimer le point du ${esc(h.label)}">${bin}</button>`:"<span></span>"}</div>`}).join(""):'<p class="empty">Aucun relevé pour l\'instant.</p>';
- const last=H.find(h=>h.rel),yearAgo=last&&H.find(h=>h.rel&&h.key<=String(+last.key.slice(0,4)-1)+last.key.slice(4));
- $("#hY").textContent=last&&yearAgo&&yearAgo.net?`Sur un an : ${sg(last.net-yearAgo.net)} (${pc((last.net-yearAgo.net)/Math.abs(yearAgo.net)*100)}).`:"";
-}
+    </main>
+  </div>
 
-/* ---------- budget ---------- */
-const BSECS=["Revenus","Logement","Transport","Enfant","Vie courante","Abonnements","Santé","Loisirs","Épargne","Autre"];
-$("#budSec").innerHTML=BSECS.map(x=>`<option>${x}</option>`).join("");
-const fBud=$("#fBud");
-function resetBud(){fBud.reset();delete editing.bud;fBud.classList.remove("on");fBud.querySelector(".pri").textContent="Ajouter";fBud.querySelector("[data-cancel]").hidden=true}
-fBud.querySelector("[data-cancel]").onclick=resetBud;
-fBud.addEventListener("submit",e=>{
- e.preventDefault();const o={id:editing.bud||uid(),sec:fBud.sec.value,label:fBud.label.value.trim(),amount:num(fBud.amount.value),note:fBud.note.value.trim()};
- const i=D.budget.findIndex(x=>x.id===o.id);if(i>=0)D.budget[i]=o;else D.budget.push(o);
- say((i>=0?"Modifié : ":"Ajouté : ")+o.label);const keep=o.sec;resetBud();fBud.sec.value=keep;changed();
-});
-$("#bList").addEventListener("click",e=>{
- const b=e.target.closest("button[data-b]");if(!b)return;const id=b.closest("li").dataset.id,i=D.budget.findIndex(x=>x.id===id),x=D.budget[i];if(!x)return;
- if(b.dataset.b==="del"){D.budget.splice(i,1);changed();say("Supprimé : "+x.label,()=>{D.budget.splice(i,0,x);changed()})}
- else{editing.bud=id;fBud.sec.value=x.sec;fBud.label.value=x.label;fBud.amount.value=x.amount;fBud.note.value=x.note||"";fBud.classList.add("on");fBud.querySelector(".pri").textContent="Enregistrer";fBud.querySelector("[data-cancel]").hidden=false;fBud.scrollIntoView({block:"center",behavior:"smooth"})}
-});
-function renderBudget(){
- const sum=sec=>D.budget.filter(x=>x.sec===sec).reduce((s,x)=>s+num(x.amount),0);
- const rev=sum("Revenus"),ep=sum("Épargne"),ch=D.budget.filter(x=>x.sec!=="Revenus"&&x.sec!=="Épargne").reduce((s,x)=>s+num(x.amount),0),rest=rev-ch-ep;
- $("#hB").textContent=D.budget.length?D.budget.length+" lignes":"";
- $("#bK").innerHTML=`<div><span class="lbl">Revenus</span><b>${eur.format(rev)}</b></div><div><span class="lbl">Charges</span><b>${eur.format(ch)}</b><span class="lbl">${rev?Math.round(ch/rev*100)+" % des revenus":""}</span></div><div><span class="lbl">Épargne prévue</span><b>${eur.format(ep)}</b><span class="lbl">${rev?Math.round(ep/rev*100)+" % des revenus":""}</span></div><div><span class="lbl">Reste à vivre</span><b class="${cls(rest)}">${sg(rest)}</b><span class="lbl">par mois</span></div>`;
- $("#bList").innerHTML=BSECS.filter(sec=>D.budget.some(x=>x.sec===sec)).map(sec=>{const tot=sum(sec),w=rev&&sec!=="Revenus"?Math.min(100,tot/rev*100):0;
-  return `<div class="bsec"><div class="bh"><b>${esc(sec)}</b><span>${eur.format(tot)}</span>${sec!=="Revenus"&&rev?`<em><i style="width:${w}%"></i></em>`:""}</div><ul class="rows">${D.budget.filter(x=>x.sec===sec).sort((a,b)=>num(b.amount)-num(a.amount)).map(x=>`<li class="row" data-id="${esc(x.id)}"><div class="n">${esc(x.label)}${x.note?`<small>${esc(x.note)}</small>`:""}</div><span></span><div class="v">${eur2.format(num(x.amount))}</div><div class="acts"><button class="ic" type="button" data-b="ed" aria-label="Modifier ${esc(x.label)}">${pen}</button><button class="ic" type="button" data-b="del" aria-label="Supprimer ${esc(x.label)}">${bin}</button></div></li>`).join("")}</ul></div>`}).join("")||'<p class="empty">Ajoute tes revenus et tes charges mensuelles.</p>';
-}
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-message"></span>
+    <button class="toast__undo" id="toast-undo" type="button" hidden>Annuler</button>
+  </div>
 
-/* ---------- remboursements entre proches ---------- */
-const fOwe=$("#fOwe"),fRep=$("#fRep");
-const paid=id=>D.repay.filter(r=>r.owe===id).reduce((s,r)=>s+num(r.amount),0);
-function resetOwe(){fOwe.reset();delete editing.owe;fOwe.classList.remove("on");fOwe.querySelector(".pri").textContent="Ajouter la dette";fOwe.querySelector("[data-cancel]").hidden=true;fOwe.debtor.value=D.people[0]||"";fOwe.creditor.value=D.people[1]||""}
-function resetRep(){const keep=fRep.owe.value;fRep.reset();delete editing.rep;fRep.date.value=today();fRep.owe.value=keep;fRep.classList.remove("on");fRep.querySelector(".pri").textContent="Ajouter le virement";fRep.querySelector("[data-cancel]").hidden=true}
-fOwe.querySelector("[data-cancel]").onclick=resetOwe;fRep.querySelector("[data-cancel]").onclick=resetRep;
-fOwe.addEventListener("submit",e=>{
- e.preventDefault();const o={id:editing.owe||uid(),label:fOwe.label.value.trim(),debtor:fOwe.debtor.value.trim(),creditor:fOwe.creditor.value.trim(),amount:num(fOwe.amount.value),note:fOwe.note.value.trim()};
- const i=D.owe.findIndex(x=>x.id===o.id);if(i>=0)D.owe[i]=o;else D.owe.push(o);say((i>=0?"Modifié : ":"Ajouté : ")+o.label);resetOwe();changed();
-});
-fRep.addEventListener("submit",e=>{
- e.preventDefault();if(!fRep.owe.value){say("Ajoute d'abord une dette");return}
- const o={id:editing.rep||uid(),owe:fRep.owe.value,date:fRep.date.value,amount:num(fRep.amount.value),note:fRep.note.value.trim()};
- const i=D.repay.findIndex(x=>x.id===o.id);if(i>=0)D.repay[i]=o;else D.repay.push(o);say(i>=0?"Virement modifié":"Virement de "+eur2.format(o.amount)+" ajouté");resetRep();changed();
-});
-$("#lOwe").addEventListener("click",e=>{
- const b=e.target.closest("button[data-o]");if(!b)return;const id=b.closest("li").dataset.id,i=D.owe.findIndex(x=>x.id===id),x=D.owe[i];if(!x)return;
- if(b.dataset.o==="del"){const reps=D.repay.filter(r=>r.owe===id);if(reps.length&&!confirm(`Supprimer « ${x.label} » et ses ${reps.length} virement(s) ?`))return;D.owe.splice(i,1);D.repay=D.repay.filter(r=>r.owe!==id);changed();say("Supprimé : "+x.label,()=>{D.owe.splice(i,0,x);D.repay.push(...reps);changed()})}
- else{editing.owe=id;["label","debtor","creditor","amount","note"].forEach(k=>fOwe[k].value=x[k]??"");fOwe.classList.add("on");fOwe.querySelector(".pri").textContent="Enregistrer";fOwe.querySelector("[data-cancel]").hidden=false;fOwe.scrollIntoView({block:"center",behavior:"smooth"})}
-});
-$("#lRep").addEventListener("click",e=>{
- const b=e.target.closest("button[data-r]");if(!b)return;const id=b.closest("li").dataset.id,i=D.repay.findIndex(x=>x.id===id),x=D.repay[i];if(!x)return;
- if(b.dataset.r==="del"){D.repay.splice(i,1);changed();say("Virement supprimé",()=>{D.repay.splice(i,0,x);changed()})}
- else{editing.rep=id;fRep.owe.value=x.owe;fRep.date.value=x.date;fRep.amount.value=x.amount;fRep.note.value=x.note||"";fRep.classList.add("on");fRep.querySelector(".pri").textContent="Enregistrer";fRep.querySelector("[data-cancel]").hidden=false;fRep.scrollIntoView({block:"center",behavior:"smooth"})}
-});
-function renderOwe(){
- const due=D.owe.reduce((s,x)=>s+num(x.amount),0),done=D.owe.reduce((s,x)=>s+Math.min(num(x.amount),paid(x.id)),0),left=due-done;
- $("#oK").innerHTML=`<div><span class="lbl">Total dû</span><b>${eur2.format(due)}</b></div><div><span class="lbl">Remboursé</span><b class="up">${eur2.format(done)}</b></div><div><span class="lbl">Reste à rembourser</span><b>${eur2.format(left)}</b></div><div><span class="lbl">Avancement</span><b>${due?Math.round(done/due*100):0} %</b></div>`;
- $("#lOwe").innerHTML=D.owe.map(x=>{const p=paid(x.id),a=num(x.amount),w=a?Math.min(100,p/a*100):0;return `<li class="row" data-id="${esc(x.id)}"><div class="n">${esc(x.label)}<small>${esc(x.debtor)} doit à ${esc(x.creditor)}${x.note?" · "+esc(x.note):""}</small></div><span></span><div class="v">${a-p>0.004?"reste "+eur2.format(a-p):'<span class="up">soldé</span>'}<small class="mut">${eur2.format(p)} / ${eur2.format(a)}</small></div><div class="acts"><button class="ic" type="button" data-o="ed" aria-label="Modifier ${esc(x.label)}">${pen}</button><button class="ic" type="button" data-o="del" aria-label="Supprimer ${esc(x.label)}">${bin}</button></div><div class="prog"><i style="width:${w}%"></i></div></li>`}).join("")||'<li class="empty">Aucune dette enregistrée.</li>';
- const keep=fRep.owe.value;fRep.owe.innerHTML=D.owe.map(x=>`<option value="${esc(x.id)}">${esc(x.label)} (${esc(x.debtor)} → ${esc(x.creditor)})</option>`).join("");if(D.owe.some(x=>x.id===keep))fRep.owe.value=keep;
- if(!fRep.date.value)fRep.date.value=today();
- const L=[...D.repay].sort((a,b)=>a.date<b.date?1:-1);
- $("#lRep").innerHTML=L.map(r=>{const o=D.owe.find(x=>x.id===r.owe);return `<li class="row" data-id="${esc(r.id)}"><div class="n">${esc(o?o.label:"Dette supprimée")}<small>${esc(fdate(r.date))}${r.note?" · "+esc(r.note):""}</small></div><span></span><div class="v up">${eur2.format(num(r.amount))}</div><div class="acts"><button class="ic" type="button" data-r="ed" aria-label="Modifier">${pen}</button><button class="ic" type="button" data-r="del" aria-label="Supprimer">${bin}</button></div></li>`}).join("")||'<li class="empty">Aucun virement.</li>';
- $("#ppl").innerHTML=D.people.map(p=>`<option value="${esc(p)}">`).join("");
-}
-
-/* ---------- revenus ---------- */
-const fInc=$("#fInc");
-const incFind=()=>D.income.find(x=>x.month===fInc.month.value&&x.person===fInc.person.value);
-function incSync(){const x=incFind();$("#incDel").hidden=!x;$("#incGo").textContent=x?"Mettre à jour":"Enregistrer";if(x){fInc.imposable.value=x.imposable??"";fInc.net.value=x.net??"";fInc.note.value=x.note||""}}
-fInc.month.addEventListener("change",incSync);fInc.person.addEventListener("change",incSync);
-fInc.addEventListener("submit",e=>{
- e.preventDefault();const x=incFind(),o={id:x?.id||uid(),month:fInc.month.value,person:fInc.person.value,imposable:num(fInc.imposable.value),net:fInc.net.value.trim()===""?null:num(fInc.net.value),note:fInc.note.value.trim()};
- if(x)Object.assign(x,o);else D.income.push(o);$("#incY").value=o.month.slice(0,4);say(`Revenus de ${mlabel(o.month)} (${o.person}) enregistrés`);changed();incSync();
-});
-$("#incDel").onclick=()=>{const x=incFind();if(!x)return;const i=D.income.indexOf(x);D.income.splice(i,1);changed();incSync();fInc.imposable.value="";fInc.net.value="";say("Mois supprimé",()=>{D.income.splice(i,0,x);changed();incSync()})};
-$("#incT").addEventListener("click",e=>{const b=e.target.closest("[data-im]");if(!b)return;fInc.month.value=b.dataset.im;fInc.person.value=b.dataset.ip;incSync();fInc.scrollIntoView({block:"center",behavior:"smooth"})});
-$("#incY").onchange=()=>renderIncome();
-function renderIncome(){
- if(!fInc.month.value)fInc.month.value=ym();
- const years=[...new Set([...D.income.map(x=>x.month.slice(0,4)),today().slice(0,4)])].sort().reverse();
- const yv=$("#incY").value;$("#incY").innerHTML=years.map(y=>`<option>${y}</option>`).join("");$("#incY").value=years.includes(yv)?yv:years[0];
- const Y=$("#incY").value,P=D.people,months=Array.from({length:12},(_,i)=>Y+"-"+String(i+1).padStart(2,"0"));
- const get=(m,p)=>D.income.find(x=>x.month===m&&x.person===p);
- const rows=months.map(m=>{const v=P.map(p=>get(m,p));const tot=v.some(Boolean)?v.reduce((s,x)=>s+(x?num(x.imposable):0),0):null;return{m,v,tot}});
- const cnt=D.income.filter(x=>x.month.startsWith(Y)).length;$("#hI").textContent=cnt?cnt+" saisie"+(cnt>1?"s":"")+" en "+Y:"";
- const totP=P.map((p,j)=>rows.reduce((s,r)=>s+(r.v[j]?num(r.v[j].imposable):0),0)),nP=P.map((p,j)=>rows.filter(r=>r.v[j]).length);
- const totF=rows.reduce((s,r)=>s+(r.tot||0),0),nF=rows.filter(r=>r.tot!=null).length;
- $("#iK").innerHTML=`<div><span class="lbl">Net imposable du foyer en ${Y}</span><b>${eur.format(totF)}</b><span class="lbl">${nF} mois saisis</span></div><div><span class="lbl">Moyenne mensuelle du foyer</span><b>${nF?eur.format(totF/nF):"–"}</b></div>`+P.map((p,j)=>`<div><span class="lbl">${esc(p)} · moyenne</span><b>${nP[j]?eur.format(totP[j]/nP[j]):"–"}</b><span class="lbl">${eur.format(totP[j])} sur ${nP[j]} mois</span></div>`).join("");
- let prev=null;
- const body=rows.map((r,i)=>{const d=r.tot!=null&&prev!=null?r.tot-prev:null;if(r.tot!=null)prev=r.tot;
-  return `<tr><td>${MOIS[i]}</td>${P.map((p,j)=>{const x=r.v[j];return `<td><button type="button" class="cellbtn" data-im="${r.m}" data-ip="${esc(p)}" title="${esc(x?.note||"Saisir")}">${x?eur.format(num(x.imposable)):'<span class="mut">+</span>'}</button>${x&&x.net!=null?`<br><small class="mut">versé ${eur.format(num(x.net))}</small>`:""}</td>`}).join("")}<td>${r.tot!=null?eur.format(r.tot):""}</td><td class="${d==null?"":cls(d)}">${d==null?"":sg(d)}</td></tr>`}).join("");
- $("#incT").innerHTML=`<thead><tr><th>Mois</th>${P.map(p=>`<th>${esc(p)}</th>`).join("")}<th>Foyer</th><th>Différence</th></tr></thead><tbody>${body}
- <tr class="tot"><td>Moyenne</td>${P.map((p,j)=>`<td>${nP[j]?eur.format(totP[j]/nP[j]):"–"}</td>`).join("")}<td>${nF?eur.format(totF/nF):"–"}</td><td></td></tr>
- <tr class="net"><td>Total</td>${totP.map(v=>`<td>${eur.format(v)}</td>`).join("")}<td>${eur.format(totF)}</td><td></td></tr></tbody>`;
-}
-
-/* ---------- foyer ---------- */
-$("#fFoy").addEventListener("submit",e=>{
- e.preventDefault();const list=[...new Set($("#fFoy").people.value.split(",").map(x=>x.trim()).filter(Boolean))].filter(x=>x!=="Commun"&&x!=="Foyer");
- if(!list.length){say("Indique au moins une personne");return}
- const old=D.people;
- if(list.length===old.length){const map=Object.fromEntries(old.map((o,i)=>[o,list[i]]));
-  [...D.accounts,...D.assets,...D.debts].forEach(x=>{if(map[x.owner])x.owner=map[x.owner]});
-  D.income.forEach(x=>{if(map[x.person])x.person=map[x.person]});
-  D.owe.forEach(x=>{if(map[x.debtor])x.debtor=map[x.debtor];if(map[x.creditor])x.creditor=map[x.creditor]});
-  if(map[VIEW])VIEW=map[VIEW];}
- D.people=list;if(VIEW!=="Foyer"&&!list.includes(VIEW))VIEW="Foyer";changed();say("Foyer enregistré");
-});
-
-function renderModules(t){
- const wv=VIEW;$("#who").innerHTML=["Foyer",...D.people].map(p=>`<option value="${esc(p)}">${p==="Foyer"?"Vue : foyer":"Vue : "+esc(p)}</option>`).join("");$("#who").value=wv;
- document.querySelectorAll("select[data-owner]").forEach(sel=>{const v=sel.value;sel.innerHTML=owners().map(o=>`<option>${esc(o)}</option>`).join("");sel.value=owners().includes(v)?v:D.people[0]});
- document.querySelectorAll("select[data-people]").forEach(sel=>{const v=sel.value;sel.innerHTML=D.people.map(o=>`<option>${esc(o)}</option>`).join("");sel.value=D.people.includes(v)?v:D.people[0]});
- if(!$("#fFoy").contains(document.activeElement))$("#fFoy").people.value=D.people.join(", ");
- if(!editing.owe&&!fOwe.debtor.value){fOwe.debtor.value=D.people[0]||"";fOwe.creditor.value=D.people[1]||""}
- renderEvo();renderBudget();renderOwe();renderIncome();
- if(TAB==="patrimoine"&&!$("#fRel").contains(document.activeElement))relLoad();
-}
-document.addEventListener("click",e=>{const m=$(".more");if(m.open&&!m.contains(e.target))m.open=false});
-}
-</script>
-<script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-</body></html>
+</body>
+</html>

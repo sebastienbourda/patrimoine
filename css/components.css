@@ -1,0 +1,606 @@
+/* ==========================================================
+   Composants réutilisables : boutons, champs, formulaires,
+   listes, statistiques, cartes, tableaux, notifications
+   ========================================================== */
+
+/* ---------- Boutons ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--color-surface);
+}
+
+.button--primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.button--primary:hover {
+  background: var(--color-accent);
+  filter: brightness(1.08);
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text-muted);
+  list-style: none;
+}
+
+.icon-button:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+.icon-button--outlined {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.icon-button::-webkit-details-marker {
+  display: none;
+}
+
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.add-button::before {
+  content: "+";
+  font-size: 20px;
+  line-height: 1;
+}
+
+.add-button:hover {
+  background: var(--color-surface);
+  border-color: var(--color-surface);
+}
+
+/* Bouton d'enregistrement : discret quand tout est enregistré, plein sinon */
+.save-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.save-button__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-positive);
+}
+
+.save-button__icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+}
+
+.save-button.has-unsaved-changes {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.save-button.has-unsaved-changes .save-button__dot {
+  background: var(--color-warning);
+}
+
+@media (max-width: 480px) {
+  .save-button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .save-button__label {
+    display: none;
+  }
+
+  .save-button__icon {
+    display: block;
+  }
+
+  .save-button__dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+}
+
+/* ---------- Menu « Plus d'options » ---------- */
+
+.menu {
+  position: relative;
+  flex: none;
+}
+
+.menu__list {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  z-index: 8;
+  display: grid;
+  min-width: 260px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-background);
+  box-shadow: 0 8px 24px #0003;
+}
+
+.menu__item {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+}
+
+.menu__item:hover {
+  background: var(--color-surface);
+}
+
+/* ---------- Champs de saisie ---------- */
+
+input,
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+.inline-field {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.inline-field input {
+  flex: 1;
+  max-width: 220px;
+}
+
+/* Cours ou taux à mettre à jour */
+.is-stale {
+  border-color: var(--color-warning);
+}
+
+/* ---------- Formulaires repliables ---------- */
+
+.form-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.form-panel:not(.is-open):not(.form-panel--always-open) {
+  display: none;
+}
+
+.form-panel.is-editing {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.form-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-panel__hint {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Le bouton « + Ajouter » disparaît quand son formulaire est ouvert */
+.add-button.is-hidden {
+  display: none;
+}
+
+/* ---------- Listes ---------- */
+
+.list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    "main extra value actions"
+    "bar  bar   bar   bar";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 6px;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.list-row:hover {
+  background: var(--color-surface);
+}
+
+.list-row__main {
+  grid-area: main;
+  line-height: 1.35;
+}
+
+.list-row__title {
+  font-weight: 500;
+}
+
+.list-row__meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.list-row__extra {
+  grid-area: extra;
+}
+
+.list-row__value {
+  grid-area: value;
+  font-weight: 600;
+  text-align: end;
+}
+
+.list-row__value-detail {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.list-row__actions {
+  display: flex;
+  grid-area: actions;
+}
+
+.list-row__actions .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.list-row__bar {
+  grid-area: bar;
+}
+
+.list-empty {
+  padding: 10px 6px;
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) {
+  .list-row__actions {
+    opacity: 0.3;
+    transition: opacity 0.15s;
+  }
+
+  .list-row:hover .list-row__actions,
+  .list-row:focus-within .list-row__actions {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .list-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main  actions"
+      "extra extra"
+      "value value"
+      "bar   bar";
+  }
+
+  .list-row__value {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    text-align: start;
+  }
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tag--sell { color: var(--color-warning); }
+.tag--dividend { color: var(--color-positive); }
+.tag--withdrawal,
+.tag--fee { color: var(--color-negative); }
+
+/* ---------- Barres de progression ---------- */
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-surface);
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.progress--positive .progress__fill {
+  background: var(--color-positive);
+}
+
+/* ---------- Statistiques et cartes ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.stat-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: 16px;
+}
+
+.stat {
+  display: grid;
+  align-content: start;
+  padding: 14px 16px;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.stat strong {
+  margin-top: 2px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.summary-card {
+  display: grid;
+  gap: 3px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-background);
+  color: inherit;
+  text-align: start;
+}
+
+.summary-card:hover {
+  border-color: var(--color-accent);
+}
+
+.summary-card__value {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.summary-card__link {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* ---------- Tableaux ---------- */
+
+.table-scroll {
+  margin-top: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.data-table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 400;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 10em;
+  max-width: 16em;
+  background: var(--color-background);
+  text-align: start;
+  white-space: normal;
+}
+
+.data-table td:first-child small {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.data-table .row--group td {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.data-table .row--secondary td {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.data-table .row--total td {
+  border-top: 2px solid var(--color-text);
+  font-weight: 600;
+}
+
+.data-table .row--net-worth td {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.data-table .row--liability td:not(:first-child) {
+  color: var(--color-negative);
+}
+
+.data-table .column--average {
+  background: var(--color-surface);
+}
+
+.cell-button {
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+.cell-button:hover {
+  background: var(--color-surface);
+}
+
+/* ---------- Notification ---------- */
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 10px;
+  background: var(--color-text);
+  color: var(--color-background);
+  transform: translateX(-50%);
+}
+
+.toast__undo {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 1000px) {
+  .toast {
+    bottom: calc(var(--tab-bar-height) + 8px + env(safe-area-inset-bottom));
+  }
+}

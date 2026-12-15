@@ -1,67 +1,94 @@
 # Mon patrimoine — V0
 
-Suivi du patrimoine du foyer dans une seule page web : bourse (journal, PRU, devises), relevés mensuels, budget, remboursements entre proches et revenus.
+Suivi du patrimoine du foyer dans une page web : bourse (journal, PRU, devises), relevés mensuels, budget, remboursements entre proches et revenus.
 
-**Aucune donnée n'est hébergée.** La page ne fait que des calculs dans ton navigateur. Tes données vivent dans un fichier `.vault` chiffré qui t'appartient, en AES-256 avec une clé tirée de ton mot de passe. Ce dépôt peut donc être public.
+**Aucune donnée n'est hébergée.** La page fait tous ses calculs dans le navigateur. Les données vivent dans un fichier `.vault` chiffré (AES-256, clé tirée du mot de passe) qui t'appartient. Ce dépôt peut donc être public.
 
-> Ne publie jamais ton fichier `.vault`, ni un export JSON, dans ce dépôt. Le `.gitignore` les exclut déjà.
+> Ne publie jamais un fichier `.vault` ni un export JSON. Le `.gitignore` les exclut déjà.
+
+## Organisation du code
+
+```
+index.html                 Structure de toutes les pages
+css/
+  tokens.css               Couleurs, typographie, règles de base
+  layout.css               Barre du haut, onglets, conteneur, sections
+  components.css           Boutons, champs, formulaires, listes, cartes, tableaux, notification
+  screens.css              Styles propres à chaque écran
+js/
+  main.js                  Point d'entrée : relie les écrans, enregistrement, verrouillage
+  config.js                Réglages et listes de référence (types d'opérations, catégories…)
+  core/                    Données et calculs, sans accès à la page
+    schema.js              Structure des données, valeurs par défaut, conversion des anciens coffres
+    store.js               État de l'application et notifications de changement
+    crypto.js              Chiffrement et déchiffrement du coffre
+    vault.js               Ouverture et enregistrement du fichier
+    household.js           Titulaires et part de chacun selon la vue
+    portfolio.js           Positions, PRU, plus-values, dividendes, espèces
+    wealth.js              Patrimoine net et répartition
+    model.js               Assemble les calculs pour l'affichage
+  ui/                      Briques d'interface réutilisables
+    app-bar.js             Barre du haut (vue, enregistrement, menu)
+    form-panel.js          Formulaire repliable « + Ajouter »
+    lock-screen.js         Écran de verrouillage
+    navigation.js          Onglets
+    toast.js               Notification avec « Annuler »
+    icons.js               Icônes et boutons d'action
+    household-options.js   Listes des titulaires
+  views/                   Un fichier par écran ou par bloc
+    overview-view.js       Synthèse
+    positions-view.js      Bourse › Positions
+    accounts-view.js       Bourse › Comptes
+    journal-view.js        Bourse › Journal des opérations
+    statements-view.js     Relevé du mois et tableau d'évolution
+    assets-view.js         Épargne, crédits, foyer
+    budget-view.js         Budget
+    family-debts-view.js   Remboursements entre proches
+    income-view.js         Revenus
+  utils/                   Formats, dates, raccourcis DOM, identifiants
+sw.js                      Fonctionnement hors ligne
+```
+
+Principes suivis :
+
+- **Le cœur ne touche pas à la page.** Les fichiers de `core/` ne font que des calculs, ce qui permet de les tester seuls.
+- **Un écran = un fichier.** Chaque vue expose `init…()`, qui branche les événements une fois, et `render…(model)`, qui redessine à partir des données.
+- **Un seul chemin pour modifier les données.** On modifie `appState.data`, puis on appelle `commitChange()`. Cela marque le coffre comme modifié, déclenche l'enregistrement automatique s'il est possible, et redessine l'écran.
+- **Des noms explicites.** Classes CSS en style BEM (`list-row__value`, `save-button--…`, états `is-open`, `is-editing`), code en anglais, textes et commentaires en français.
+
+## Format des données
+
+Le schéma complet est décrit en tête de `js/core/schema.js`. Les coffres de la première version (clés courtes comme `tx`, `acct`, `qty`…) sont convertis automatiquement à l'ouverture. L'import JSON accepte les deux formats.
+
+## Lancer en local
+
+Le code utilise des modules JavaScript, qui ne se chargent pas en ouvrant directement `index.html` (`file://`). Il faut un petit serveur :
+
+```bash
+python3 -m http.server 8000
+# puis ouvrir http://localhost:8000
+```
 
 ## Mise en ligne sur GitHub Pages
 
 ```bash
-cd patrimoine-github
-git init
 git add .
-git commit -m "Mon patrimoine V0"
-git branch -M main
-git remote add origin git@github.com:<ton-compte>/patrimoine.git
-git push -u origin main
+git commit -m "Mon patrimoine V0 : code découpé"
+git push
 ```
 
-Ensuite, sur GitHub :
+Dans **Settings → Pages**, choisis la branche `main`, dossier `/ (root)`. Le domaine personnalisé et le HTTPS restent tels que tu les as configurés.
 
-1. Ouvre **Settings → Pages**.
-2. Dans *Source*, choisis « Deploy from a branch », puis la branche `main`, dossier `/ (root)`.
-3. La page est en ligne au bout d'une minute à l'adresse `https://<ton-compte>.github.io/patrimoine/`.
-
-### Avec ton domaine (facultatif)
-
-1. Chez ton registrar, crée un enregistrement **CNAME** `patrimoine` qui pointe vers `<ton-compte>.github.io`.
-2. Dans **Settings → Pages → Custom domain**, saisis `patrimoine.sebastienbourda.com`.
-3. Une fois le certificat prêt, coche **Enforce HTTPS**.
+Après une mise à jour, si l'ancienne version reste affichée, change le numéro de `CACHE_NAME` dans `sw.js`. Ajoute aussi tout nouveau fichier JS ou CSS à la liste `APP_FILES` de ce même fichier.
 
 ## Utilisation au quotidien
 
 | | Ordinateur (Chrome, Edge) | iPhone (Safari) |
 |---|---|---|
 | Ouvrir | « Ouvrir mon fichier », puis le `.vault` dans iCloud Drive | « Ouvrir mon fichier » → Parcourir → iCloud Drive |
-| Enregistrer | Automatique dans le même fichier | « Enregistrer » ouvre le partage : choisis **Enregistrer dans Fichiers** et remplace l'ancien coffre |
+| Enregistrer | Automatique dans le même fichier | Le bouton ouvre le partage : **Enregistrer dans Fichiers**, en remplaçant l'ancien |
 | Installer | Icône d'installation dans la barre d'adresse | Partager → **Sur l'écran d'accueil** |
 
-- **Safari et Firefox sur ordinateur** : « Enregistrer » télécharge un nouveau fichier, que tu remplaces à la main.
-- **Une modification à la fois** : comme tout tient dans un seul fichier, évite de modifier sur le Mac et l'iPhone en même temps. Enregistre sur un appareil avant d'ouvrir sur l'autre, sinon la dernière sauvegarde écrase l'autre.
-- **Sécurité** : la page se verrouille après 15 minutes d'inactivité.
-
-## 1Password
-
-- Au premier déverrouillage, 1Password propose d'enregistrer le mot de passe pour ce site. Ensuite, il le remplit sur le Mac comme sur l'iPhone.
-- Garde une **copie de sauvegarde du `.vault`** dans 1Password, sous forme de Document, par exemple une fois par mois.
-- Sans le mot de passe, le coffre est irrécupérable. Personne ne peut l'ouvrir, pas même avec ce code.
-
-## Contenu du dépôt
-
-| Fichier | Rôle |
-|---|---|
-| `index.html` | Toute l'application (interface, calculs, chiffrement) |
-| `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Installation comme une app |
-| `sw.js` | Fonctionnement hors ligne une fois la page chargée |
-| `.gitignore` | Empêche de publier un coffre ou un export |
-
-Pour diffuser une nouvelle version, remplace `index.html` et pousse. Si la mise à jour n'apparaît pas, change aussi le numéro de `CACHE` dans `sw.js`.
-
-## Ce qui viendra avec l'application complète
-
-- Cours de bourse et taux de change mis à jour automatiquement
-- Synchronisation sans gestion de fichier entre le Mac et l'iPhone
-- Alertes de prix
-- Import des relevés bancaires
+- **Une modification à la fois** : tout tient dans un seul fichier. Enregistre sur un appareil avant d'ouvrir sur l'autre, sinon la dernière sauvegarde écrase l'autre.
+- **Verrouillage** : la page se verrouille après 15 minutes d'inactivité.
+- **1Password** : il retient le mot de passe pour ce site. Garde aussi une copie du `.vault` dans 1Password, comme Document, une fois par mois.

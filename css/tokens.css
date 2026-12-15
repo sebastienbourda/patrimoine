@@ -1,0 +1,146 @@
+/* ==========================================================
+   Couleurs, typographie et règles de base
+   ========================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Fonds et textes */
+  --color-background: light-dark(#ffffff, #0d1416);
+  --color-text: light-dark(#14161a, #e6eef0);
+  --color-text-muted: light-dark(#5a636b, #9aa8ac);
+  --color-border: light-dark(#dde2e5, #22343a);
+  --color-surface: light-dark(#e6f0f0, #12292c);
+
+  /* Couleurs de la marque */
+  --color-accent: light-dark(#0b5d63, #55b8be);
+  --color-on-accent: light-dark(#ffffff, #0d1416);
+
+  /* Gains, pertes, alertes */
+  --color-positive: light-dark(#0b7a4b, #5fd39a);
+  --color-negative: light-dark(#b4232c, #ff8a8f);
+  --color-warning: light-dark(#c9a227, #d9b84a);
+
+  /* Catégories du patrimoine */
+  --color-category-stocks: var(--color-accent);
+  --color-category-savings: light-dark(#7fb8bb, #2f7f84);
+  --color-category-cash: var(--color-warning);
+  --color-category-real-estate: light-dark(#8a94a0, #5f6b75);
+  --color-category-other: var(--color-text-muted);
+
+  /* Typographie */
+  --font-body: Inter, system-ui, sans-serif;
+  --font-display: "Libre Caslon Text", Georgia, serif;
+
+  /* Rayons */
+  --radius-small: 8px;
+  --radius-medium: 14px;
+  --radius-large: 16px;
+  --radius-pill: 999px;
+
+  /* Hauteur de la barre d'onglets mobile */
+  --tab-bar-height: 76px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-padding-top: 72px;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 16px/1.55 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+h1 {
+  font-size: clamp(32px, 6vw, 48px);
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.is-positive {
+  color: var(--color-positive);
+}
+
+.is-negative {
+  color: var(--color-negative);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
