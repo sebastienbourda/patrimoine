@@ -22,16 +22,16 @@ test("mois sous plusieurs formes", () => {
 });
 
 test("personne : prénom exact ou début du prénom", () => {
-  assert.equal(findPerson("M. BOURDA SEBASTIEN", PEOPLE), "Sébastien");
+  assert.equal(findPerson("M. DUPONT SEBASTIEN", PEOPLE), "Sébastien");
   assert.equal(findPerson("Mme MAGALIE X", PEOPLE), "Magalie");
   assert.equal(findPerson("aucun nom", PEOPLE), null);
-  assert.equal(findPerson("SEBASTIEN BOURDA", ["Seb", "Magalie"]), "Seb");
+  assert.equal(findPerson("SEBASTIEN DUPONT", ["Seb", "Magalie"]), "Seb");
 });
 
 test("bulletin : net imposable et net payé, cumuls ignorés", () => {
   const lines = [
     "LEROY MERLIN FRANCE",
-    "M. BOURDA SEBASTIEN",
+    "M. DUPONT SEBASTIEN",
     "Date d'entrée 01/03/2019",
     "Période du 01/11/2026 au 30/11/2026",
     "Salaire de base 151,67 12,50 1 895,83",
@@ -71,7 +71,7 @@ test("bulletin : récapitulatif arrondi, net fiscal exact ailleurs, congés pay�
   const lines = [
     "Du 10-02-2025 au 28-02-2025",
     "BULLETIN DE PAIE",
-    "BOURDA Sebastien",
+    "DUPONT Sebastien",
     "Net à Payer 1084 Net à Payer 1084",
     "Net imposable 1155 Net imposable 1155",
     "Cumuls Mensuels Cumuls Annuels",
