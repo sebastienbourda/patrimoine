@@ -26,6 +26,8 @@ export const SCHEMA_VERSION = 2;
  * - familyDebts    : dettes entre proches { id, label, debtor, creditor, amount, note }
  * - repayments     : virements { id, debtId, date, amount, note }
  * - income         : revenus mensuels { id, month, person, taxable, net, note }
+ * - bonuses        : primes hors bulletin (prime trimestrielle, intéressement, participation…)
+ *                    { id, type, month, person, amount (net), destination (paid ou invested), note }
  * - business       : réglages de l'auto-entreprise { contributionRate } (en %)
  * - businessIncome : chiffre d'affaires de l'auto-entreprise
  *                    { id, label, month, status, revenue, profit, person, note }
@@ -49,6 +51,7 @@ export function createEmptyData() {
     familyDebts: [],
     repayments: [],
     income: [],
+    bonuses: [],
     business: { contributionRate: DEFAULT_CONTRIBUTION_RATE },
     businessIncome: [],
   };

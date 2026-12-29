@@ -672,3 +672,9 @@
 .budget-section__add.is-hidden {
   display: none;
 }
+
+/* ---------- Revenus › Primes et intéressement ---------- */
+
+.list-row.is-forecast .list-row__title {
+  color: var(--color-text-muted);
+}

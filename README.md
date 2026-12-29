@@ -29,6 +29,7 @@ js/
     model.js               Assemble les calculs pour l'affichage
     income-forecast.js     Prévision des salaires (salaire habituel, primes détectées)
     budget.js              Budget : revenus pris dans la page Revenus, charges ramenées au mois, endettement
+    bonuses.js             Primes hors bulletin (trimestrielle, intéressement) : versées, placées, attendues
     business.js            Auto-entreprise : bénéfice après URSSAF, synthèse annuelle
     income-summary.js      Revenus d'une année : salaires + auto-entreprise
     income-import.js       Lecture des bulletins de paie et du texte à importer
@@ -51,6 +52,7 @@ js/
     family-debts-view.js   Remboursements entre proches
     income-view.js         Revenus : statistiques, salaires mois par mois
     income-import-view.js  Revenus › Import de bulletins (PDF ou texte), vérification avant import
+    bonuses-view.js        Revenus › Primes et intéressement
     business-view.js       Revenus › Auto-entreprise
   services/
     pdf-text.js            Texte d'un PDF, lu dans le navigateur (pdf.js)
