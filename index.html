@@ -411,6 +411,42 @@
         <section class="section">
           <h2 class="section__title">Salaires, mois par mois <small id="income-summary"></small></h2>
           <p class="section__intro">Le net imposable de la fiche de paie et le net versé. Les montants précédés de « ≈ » sont estimés d'après l'année précédente : touche un mois pour le saisir.</p>
+          <button class="add-button add-button--import" type="button" id="income-import-open">Importer des bulletins</button>
+
+          <div class="import-panel" id="income-import" hidden>
+            <div class="import-panel__header">
+              <h3 class="import-panel__title">Importer des bulletins de paie</h3>
+              <button class="text-button" type="button" id="income-import-close">Fermer</button>
+            </div>
+
+            <div class="import-panel__drop" id="income-import-drop">
+              <p><strong>Bulletins en PDF</strong>, ou fichier texte avec un mois par ligne</p>
+              <button class="button button--primary" type="button" id="income-import-choose">Choisir des fichiers</button>
+              <p class="muted import-panel__drop-hint">ou glisse-les ici</p>
+              <input type="file" id="income-import-files" accept=".pdf,application/pdf,.txt,.csv,text/plain,text/csv" multiple hidden>
+            </div>
+
+            <details class="import-panel__paste">
+              <summary>Coller du texte</summary>
+              <textarea id="income-import-text" rows="4" spellcheck="false"
+                placeholder="mois ; personne ; net imposable ; net versé&#10;2026-11 ; Sébastien ; 2 012,34 ; 1 899,82"></textarea>
+              <button class="button" type="button" id="income-import-parse">Lire le texte</button>
+            </details>
+
+            <label class="field import-panel__person">Personne, si son prénom n'est pas trouvé<select id="income-import-person" data-people-options></select></label>
+
+            <p class="import-panel__privacy muted">Les fichiers sont lus dans ce navigateur : ils ne sont ni envoyés ni conservés. Seuls les montants que tu valides sont ajoutés au coffre.</p>
+
+            <div class="import-panel__review" id="income-import-review" hidden>
+              <p class="import-panel__status" id="income-import-status" aria-live="polite"></p>
+              <ul class="import-list" id="income-import-list"></ul>
+              <div class="form-panel__actions">
+                <button class="button button--primary" type="button" id="income-import-confirm">Importer</button>
+                <button class="button" type="button" id="income-import-clear">Tout effacer</button>
+              </div>
+            </div>
+          </div>
+
           <form class="form-panel form-panel--always-open" id="income-form">
             <label class="field">Mois<input name="month" type="month" required></label>
             <label class="field">Personne<select name="person" data-people-options></select></label>
