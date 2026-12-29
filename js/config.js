@@ -71,5 +71,29 @@ export const BUDGET_SECTIONS = [
 export const BUDGET_INCOME_SECTION = "Revenus";
 export const BUDGET_SAVINGS_SECTION = "Épargne";
 
+/** Auto-entreprise : statut d'une entrée de chiffre d'affaires. */
+export const BUSINESS_STATUSES = {
+  paid: { label: "Encaissé", shortLabel: "Encaissé" },
+  invoiced: { label: "Facturé, en attente de paiement", shortLabel: "Facturé", includedByDefault: true },
+  inProgress: { label: "En cours, non facturé", shortLabel: "En cours", includedByDefault: false },
+  quote: { label: "Devis envoyé", shortLabel: "Devis", includedByDefault: false },
+};
+export const BUSINESS_RECEIVED_STATUS = "paid";
+
+/**
+ * Taux de cotisations sociales des micro-entrepreneurs en 2026 (economie.gouv.fr),
+ * appliqués au chiffre d'affaires encaissé. Modifiable dans l'écran Revenus.
+ */
+export const CONTRIBUTION_RATE_PRESETS = [
+  { rate: 25.6, label: "Libéral SSI (BNC) · 25,6 %" },
+  { rate: 23.2, label: "Libéral CIPAV (BNC) · 23,2 %" },
+  { rate: 21.2, label: "Services commerciaux ou artisanaux (BIC) · 21,2 %" },
+  { rate: 12.3, label: "Vente de marchandises (BIC) · 12,3 %" },
+];
+export const DEFAULT_CONTRIBUTION_RATE = 25.6;
+
+/** Plafond de chiffre d'affaires du régime micro pour les prestations de services (2026, economie.gouv.fr). */
+export const MICRO_ENTERPRISE_REVENUE_CAP = 83_600;
+
 /** Nombre maximum d'opérations affichées dans le journal. */
 export const MAX_TRANSACTIONS_DISPLAYED = 300;
