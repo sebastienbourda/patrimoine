@@ -1,12 +1,25 @@
-// Revenus : net imposable et net versé, par mois et par personne.
+// Revenus : statistiques de l'année, salaires mois par mois (saisis et estimés)
+// et auto-entreprise (voir business-view.js).
 
-import { appState, commitChange } from "../core/store.js";
+import { summarizeIncomeYear } from "../core/income-summary.js";
+import { appState, commitChange, requestRender } from "../core/store.js";
 import { currentMonth, monthLabel, monthShortName, monthsOfYear } from "../utils/dates.js";
 import { byId, fieldText, isEditingInside } from "../utils/dom.js";
 import { createId } from "../utils/ids.js";
-import { escapeHtml, formatEuros, formatSignedEuros, pluralize, toNumber, trendClass } from "../utils/format.js";
+import {
+  escapeHtml, formatEuros, formatPercent, formatSignedEuros, percentOf, pluralize, toNumber, trendClass,
+} from "../utils/format.js";
 import { showToast } from "../ui/toast.js";
 import { YearStepper } from "../ui/year-stepper.js";
+import { getIncludedStatuses, initBusiness, renderBusiness } from "./business-view.js";
+
+/** Couleurs des parts de l'estimation annuelle. */
+const ESTIMATE_PARTS = [
+  { key: "salaryActual", label: "Salaires perçus", color: "var(--color-category-stocks)" },
+  { key: "salaryForecast", label: "Salaires estimés", color: "var(--color-category-savings)" },
+  { key: "businessReceived", label: "Auto-entreprise encaissé", color: "var(--color-category-cash)" },
+  { key: "businessPlanned", label: "Projets auto-entreprise", color: "var(--color-category-real-estate)" },
+];
 
 const form = () => byId("income-form");
 const formField = (name) => form().elements.namedItem(name);
@@ -19,6 +32,7 @@ export function initIncome() {
   form().addEventListener("submit", saveEntry);
   byId("income-delete-button").addEventListener("click", deleteEntry);
   yearStepper = new YearStepper("income-year", { onChange: showYear });
+  initBusiness();
 
   byId("income-table").addEventListener("click", (event) => {
     const cell = event.target.closest("[data-month]");
@@ -43,14 +57,105 @@ function showYear(year) {
     formField("month").value = `${year}-${month.slice(5, 7)}`;
     showEntryOfSelectedMonth();
   }
-  renderIncomeTable(appState.data);
+  requestRender();
 }
 
 export function renderIncome({ data }) {
   if (!formField("month").value) formField("month").value = currentMonth();
   if (!isEditingInside(form())) updateFormButtons();
-  renderIncomeTable(data);
+
+  const year = yearStepper.year;
+  const summary = summarizeIncomeYear(data, year, getIncludedStatuses());
+  renderHeader(summary);
+  renderInsights(summary);
+  renderIncomeTable(data, summary);
+  renderBusiness(data, year, summary);
 }
+
+/* ---------- En-tête : estimation de l'année ---------- */
+
+function renderHeader(summary) {
+  const { year, business } = summary;
+  const parts = {
+    salaryActual: summary.salaryActual,
+    salaryForecast: summary.salaryForecast,
+    businessReceived: business.received.profit,
+    businessPlanned: business.planned.profit,
+  };
+
+  byId("income-estimate-label").textContent = `Revenus estimés du foyer en ${year}`;
+  byId("income-estimate").textContent = formatEuros(summary.estimate);
+  byId("income-estimate-details").textContent = summary.hasData
+    ? `${formatEuros(summary.received)} déjà perçus · ${formatEuros(summary.remaining)} estimés à venir`
+    : `Saisis des salaires de ${year} ou de ${Number(year) - 1} pour obtenir une estimation.`;
+
+  const visibleParts = ESTIMATE_PARTS.filter((part) => parts[part.key] > 0);
+  byId("income-estimate-bar").innerHTML = visibleParts
+    .map((part) => `<span class="stacked-bar__segment" title="${escapeHtml(part.label)}"
+      style="width:${percentOf(parts[part.key], summary.estimate)}%;background:${part.color}"></span>`)
+    .join("");
+  byId("income-estimate-legend").innerHTML = visibleParts
+    .map((part) => `<li class="legend__item"><span class="legend__swatch" style="background:${part.color}"></span>${escapeHtml(part.label)} ${formatEuros(parts[part.key])}</li>`)
+    .join("");
+
+  const previousYear = Number(year) - 1;
+  const previousDetail = summary.previousTotal
+    ? `${formatEuros(summary.previousTotal)} en ${previousYear}${summary.previousMonthCount < 12 ? ` (${pluralize(summary.previousMonthCount, "mois", "mois")} saisis)` : ""}`
+    : `rien de saisi en ${previousYear}`;
+
+  byId("income-stats").innerHTML = `
+    <div class="stat">
+      <span class="label">Salaires</span>
+      <strong>${formatEuros(summary.salaryActual + summary.salaryForecast)}</strong>
+      <span class="label">dont ${formatEuros(summary.salaryForecast)} estimés</span>
+    </div>
+    <div class="stat">
+      <span class="label">Auto-entreprise</span>
+      <strong>${formatEuros(business.received.profit + business.planned.profit)}</strong>
+      <span class="label">bénéfice${business.planned.profit ? `, dont ${formatEuros(business.planned.profit)} de projets` : " encaissé"}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Moyenne mensuelle</span>
+      <strong>${formatEuros(summary.monthlyAverage)}</strong>
+      <span class="label">estimée sur 12 mois</span>
+    </div>
+    <div class="stat">
+      <span class="label">Par rapport à ${previousYear}</span>
+      <strong class="${summary.changeVsPrevious == null ? "" : trendClass(summary.changeVsPrevious)}">${summary.changeVsPrevious == null ? "–" : formatPercent(summary.changeVsPrevious * 100)}</strong>
+      <span class="label">${escapeHtml(previousDetail)}</span>
+    </div>`;
+}
+
+/** Ce que la prévision a repéré : primes, augmentation, données manquantes. */
+function renderInsights(summary) {
+  const previousYear = Number(summary.year) - 1;
+  const insights = [];
+
+  for (const person of summary.salaries) {
+    if (person.usualSalary == null) continue;
+
+    if (person.bonusPattern) {
+      const months = person.bonusMonths.map(monthShortName).join(", ");
+      const averageBonus = person.bonusAmounts.reduce((sum, amount) => sum + amount, 0) / person.bonusAmounts.length;
+      const isSingle = person.bonusMonths.length === 1;
+      const rhythm = person.bonusPattern === "irrégulière" ? "des primes irrégulières" : `une prime ${person.bonusPattern}`;
+      const amount = `environ ${formatSignedEuros(averageBonus)}${isSingle ? "" : " chacune"}`;
+      const reuse = isSingle ? "Elle est reprise au même mois" : "Elles sont reprises aux mêmes mois";
+      insights.push(`${person.person} : ${rhythm} détectée en ${previousYear} (${months}), ${amount}. ${reuse} dans l'estimation.`);
+    }
+
+    const change = person.salaryChange == null || Math.abs(person.salaryChange) < 0.005
+      ? ""
+      : ` (${formatPercent(person.salaryChange * 100)} par rapport à ${previousYear})`;
+    insights.push(`${person.person} : salaire habituel de ${formatEuros(person.usualSalary)} par mois${change}.`);
+  }
+
+  byId("income-insights").innerHTML = insights
+    .map((text) => `<li class="insights__item">${escapeHtml(text)}</li>`)
+    .join("");
+}
+
+/* ---------- Formulaire des salaires ---------- */
 
 function selectedEntry() {
   return appState.data.income.find((entry) =>
@@ -113,63 +218,80 @@ function deleteEntry() {
 
 /* ---------- Tableau de l'année ---------- */
 
-function renderIncomeTable(data) {
-  const year = yearStepper.year;
-  const people = data.people;
+function renderIncomeTable(data, summary) {
+  const { year, salaries, business } = summary;
+  const months = monthsOfYear(year);
   const entryFor = (month, person) => data.income.find((entry) => entry.month === month && entry.person === person);
-
-  const rows = monthsOfYear(year).map((month) => {
-    const entries = people.map((person) => entryFor(month, person));
-    const householdTotal = entries.some(Boolean)
-      ? entries.reduce((sum, entry) => sum + (entry ? toNumber(entry.taxable) : 0), 0)
-      : null;
-    return { month, entries, householdTotal };
-  });
-
-  const personTotals = people.map((_, index) => rows.reduce((sum, row) => sum + (row.entries[index] ? toNumber(row.entries[index].taxable) : 0), 0));
-  const personMonthCounts = people.map((_, index) => rows.filter((row) => row.entries[index]).length);
-  const householdTotal = rows.reduce((sum, row) => sum + (row.householdTotal ?? 0), 0);
-  const householdMonthCount = rows.filter((row) => row.householdTotal != null).length;
-  const averageOf = (total, count) => (count ? formatEuros(total / count) : "–");
 
   const entryCount = data.income.filter((entry) => entry.month.startsWith(year)).length;
   byId("income-summary").textContent = entryCount ? `${pluralize(entryCount, "saisie")} en ${year}` : "";
 
-  byId("income-stats").innerHTML = `
-    <div class="stat"><span class="label">Net imposable du foyer en ${year}</span><strong>${formatEuros(householdTotal)}</strong><span class="label">${pluralize(householdMonthCount, "mois", "mois")} saisis</span></div>
-    <div class="stat"><span class="label">Moyenne mensuelle du foyer</span><strong>${averageOf(householdTotal, householdMonthCount)}</strong></div>
-    ${people.map((person, index) => `<div class="stat">
-      <span class="label">${escapeHtml(person)} · moyenne</span>
-      <strong>${averageOf(personTotals[index], personMonthCounts[index])}</strong>
-      <span class="label">${formatEuros(personTotals[index])} sur ${pluralize(personMonthCounts[index], "mois", "mois")}</span>
-    </div>`).join("")}`;
+  let previousActualTotal = null;
+  const bodyRows = months.map((month, index) => {
+    const salaryMonths = salaries.map((person) => person.months[index]);
+    const businessMonth = business.monthly[index];
+    const actualTotal = salaryMonths.reduce((sum, item) => sum + (item.actual ?? 0), 0) + businessMonth.received;
+    const estimatedPart = salaryMonths.reduce((sum, item) => sum + (item.forecast ?? 0), 0) + businessMonth.planned;
+    const isFullyActual = estimatedPart === 0 && salaryMonths.some((item) => item.actual != null);
 
-  let previousTotal = null;
-  const bodyRows = rows.map((row, monthIndex) => {
-    const difference = row.householdTotal != null && previousTotal != null ? row.householdTotal - previousTotal : null;
-    if (row.householdTotal != null) previousTotal = row.householdTotal;
-    const personCells = people.map((person, index) => incomeCell(row.month, person, row.entries[index])).join("");
+    const difference = isFullyActual && previousActualTotal != null ? actualTotal - previousActualTotal : null;
+    if (isFullyActual) previousActualTotal = actualTotal;
+
+    const personCells = salaries.map((person, personIndex) =>
+      salaryCell(month, person, salaryMonths[personIndex], entryFor(month, person.person))).join("");
+
     return `<tr>
-      <td>${monthShortName(monthIndex)}</td>
+      <td>${monthShortName(index)}</td>
       ${personCells}
-      <td>${row.householdTotal != null ? formatEuros(row.householdTotal) : ""}</td>
+      ${businessCell(businessMonth)}
+      <td>${householdCell(actualTotal, estimatedPart)}</td>
       <td class="${difference == null ? "" : trendClass(difference)}">${difference == null ? "" : formatSignedEuros(difference)}</td>
     </tr>`;
   }).join("");
 
+  const receivedCells = salaries.map((person) => `<td>${formatEuros(person.actualTotal)}</td>`).join("");
+  const estimateCells = salaries.map((person) => `<td>${formatEuros(person.actualTotal + person.forecastTotal)}</td>`).join("");
+
   byId("income-table").innerHTML = `
-    <thead><tr><th>Mois</th>${people.map((person) => `<th>${escapeHtml(person)}</th>`).join("")}<th>Foyer</th><th>Différence</th></tr></thead>
+    <thead><tr>
+      <th>Mois</th>
+      ${salaries.map((person) => `<th>${escapeHtml(person.person)}</th>`).join("")}
+      <th>Auto-entreprise</th><th>Foyer</th><th>Écart</th>
+    </tr></thead>
     <tbody>
       ${bodyRows}
-      <tr class="row--total"><td>Moyenne</td>${people.map((_, index) => `<td>${averageOf(personTotals[index], personMonthCounts[index])}</td>`).join("")}<td>${averageOf(householdTotal, householdMonthCount)}</td><td></td></tr>
-      <tr class="row--net-worth"><td>Total</td>${personTotals.map((total) => `<td>${formatEuros(total)}</td>`).join("")}<td>${formatEuros(householdTotal)}</td><td></td></tr>
+      <tr class="row--total"><td>Perçu</td>${receivedCells}<td>${formatEuros(business.received.profit)}</td><td>${formatEuros(summary.received)}</td><td></td></tr>
+      <tr class="row--net-worth"><td>Estimation annuelle</td>${estimateCells}<td>${formatEuros(business.received.profit + business.planned.profit)}</td><td>${formatEuros(summary.estimate)}</td><td></td></tr>
     </tbody>`;
 }
 
-function incomeCell(month, person, entry) {
-  const label = entry ? formatEuros(toNumber(entry.taxable)) : '<span class="muted">+</span>';
+function salaryCell(month, person, salaryMonth, entry) {
+  let label;
+  let title = "Saisir";
+  if (salaryMonth.actual != null) {
+    label = formatEuros(salaryMonth.actual);
+    title = entry?.note || "Modifier";
+  } else if (salaryMonth.forecast != null) {
+    label = `<span class="is-estimated">≈ ${formatEuros(salaryMonth.forecast)}</span>`;
+    title = salaryMonth.bonus
+      ? `Estimation : salaire habituel ${formatEuros(person.usualSalary)} + prime ${formatEuros(salaryMonth.bonus)}`
+      : `Estimation : salaire habituel ${formatEuros(person.usualSalary)}`;
+  } else {
+    label = '<span class="muted">+</span>';
+  }
   const netPaid = entry && entry.net != null ? `<br><small class="muted">versé ${formatEuros(toNumber(entry.net))}</small>` : "";
   return `<td>
-    <button class="cell-button" type="button" data-month="${month}" data-person="${escapeHtml(person)}" title="${escapeHtml(entry?.note || "Saisir")}">${label}</button>${netPaid}
+    <button class="cell-button" type="button" data-month="${month}" data-person="${escapeHtml(person.person)}" title="${escapeHtml(title)}">${label}</button>${netPaid}
   </td>`;
+}
+
+function businessCell({ received, planned }) {
+  const receivedText = received ? formatEuros(received) : "";
+  const plannedText = planned ? `<small class="is-planned">+ ${formatEuros(planned)} prévu</small>` : "";
+  return `<td>${receivedText}${plannedText}</td>`;
+}
+
+function householdCell(actualTotal, estimatedPart) {
+  if (estimatedPart > 0) return `<span class="is-estimated">≈ ${formatEuros(actualTotal + estimatedPart)}</span>`;
+  return actualTotal ? formatEuros(actualTotal) : "";
 }

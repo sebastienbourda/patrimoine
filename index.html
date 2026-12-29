@@ -385,9 +385,32 @@
 
       <!-- ============ Revenus ============ -->
       <div class="screen" data-screen="income">
+
+        <section class="section income-header">
+          <div class="income-header__top">
+            <h2 class="section__title">Revenus</h2>
+            <div class="year-stepper" id="income-year" role="group" aria-label="Année des revenus">
+              <button class="icon-button icon-button--outlined" type="button" data-step="-1" aria-label="Année précédente">‹</button>
+              <span class="year-stepper__year" data-year aria-live="polite"></span>
+              <button class="icon-button icon-button--outlined" type="button" data-step="1" aria-label="Année suivante">›</button>
+            </div>
+          </div>
+          <div class="income-header__grid">
+            <div>
+              <p class="label" id="income-estimate-label">Revenus estimés du foyer</p>
+              <p class="income-header__amount" id="income-estimate"></p>
+              <p class="muted" id="income-estimate-details"></p>
+              <div class="stacked-bar" id="income-estimate-bar"></div>
+              <ul class="legend" id="income-estimate-legend"></ul>
+            </div>
+            <div class="stat-grid" id="income-stats"></div>
+          </div>
+          <ul class="insights" id="income-insights"></ul>
+        </section>
+
         <section class="section">
-          <h2 class="section__title">Revenus <small id="income-summary"></small></h2>
-          <p class="section__intro">Le net imposable de la fiche de paie et le net versé, mois par mois. Touche un montant du tableau pour le modifier.</p>
+          <h2 class="section__title">Salaires, mois par mois <small id="income-summary"></small></h2>
+          <p class="section__intro">Le net imposable de la fiche de paie et le net versé. Les montants précédés de « ≈ » sont estimés d'après l'année précédente : touche un mois pour le saisir.</p>
           <form class="form-panel form-panel--always-open" id="income-form">
             <label class="field">Mois<input name="month" type="month" required></label>
             <label class="field">Personne<select name="person" data-people-options></select></label>
@@ -399,15 +422,44 @@
               <button class="button" type="button" id="income-delete-button" hidden>Supprimer ce mois</button>
             </div>
           </form>
-          <div class="toolbar">
-          <div class="year-stepper" id="income-year" role="group" aria-label="Année des revenus">
-            <button class="icon-button icon-button--outlined" type="button" data-step="-1" aria-label="Année précédente">‹</button>
-            <span class="year-stepper__year" data-year aria-live="polite"></span>
-            <button class="icon-button icon-button--outlined" type="button" data-step="1" aria-label="Année suivante">›</button>
-          </div>
-          </div>
-          <div class="stat-grid stat-grid--wide" id="income-stats"></div>
           <div class="table-scroll"><table class="data-table" id="income-table"></table></div>
+        </section>
+
+        <section class="section">
+          <h2 class="section__title">Auto-entreprise <small id="business-summary"></small></h2>
+          <p class="section__intro">Le chiffre d'affaires et le bénéfice après cotisations URSSAF. Les factures en attente, les projets en cours et les devis permettent de voir leur effet sur l'année avant d'être encaissés.</p>
+          <div class="toolbar">
+            <label class="inline-field inline-field--wide">Cotisations URSSAF
+              <select id="contribution-rate-preset"></select>
+            </label>
+            <label class="inline-field" id="custom-rate-field" hidden>Taux (%)
+              <input id="custom-contribution-rate" type="number" step="0.1" min="0" max="100" inputmode="decimal">
+            </label>
+          </div>
+          <div class="stat-grid stat-grid--wide" id="business-stats"></div>
+
+          <fieldset class="scenario">
+            <legend class="scenario__title">Compter dans l'estimation de l'année</legend>
+            <div class="scenario__options" id="business-scenario"></div>
+            <p class="scenario__impact" id="business-impact"></p>
+          </fieldset>
+
+          <ul class="list" id="business-list"></ul>
+          <button class="add-button" type="button" data-opens="business-form">Nouvelle entrée</button>
+          <form class="form-panel" id="business-form">
+            <label class="field">Client ou projet<input name="label" required autocomplete="off" placeholder="ex. Site Enzo"></label>
+            <label class="field">Statut<select name="status" id="business-status"></select></label>
+            <label class="field">Mois d'encaissement<input name="month" type="month" required></label>
+            <label class="field">Chiffre d'affaires (€)<input name="revenue" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field">Bénéfice après URSSAF (€)<input name="profit" type="number" step="any" min="0" inputmode="decimal" placeholder="calculé"></label>
+            <label class="field">Personne<select name="person" data-people-options></select></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off" placeholder="ex. acompte de 30 %"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+              <span class="form-panel__hint" id="business-hint"></span>
+            </div>
+          </form>
         </section>
       </div>
 

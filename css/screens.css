@@ -292,3 +292,138 @@
 .budget-section__header .progress__fill {
   background: var(--color-category-savings);
 }
+
+/* ---------- Revenus ---------- */
+
+.income-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.income-header__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+
+@media (min-width: 820px) {
+  .income-header__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.income-header__amount {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 8vw, 72px);
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.income-header .stat-grid {
+  margin-top: 0;
+}
+
+/* Légende de la barre de répartition */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Remarques tirées des données : primes détectées, augmentation… */
+.insights {
+  display: grid;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insights__item {
+  padding: 10px 14px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: var(--color-surface);
+  font-size: 15px;
+}
+
+/* Montant estimé dans un tableau */
+.is-estimated {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.data-table small.is-planned {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* Scénario auto-entreprise */
+.scenario {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.scenario__title {
+  padding: 0 6px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.scenario__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.scenario__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.scenario__option input {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  accent-color: var(--color-accent);
+}
+
+.scenario__impact {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.inline-field--wide {
+  flex: 1 1 420px;
+}
+
+.inline-field--wide select {
+  max-width: 420px;
+}

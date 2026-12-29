@@ -3,6 +3,7 @@
 import {
   BUDGET_INCOME_SECTION, CATEGORY_COLORS, HOUSEHOLD_VIEW, STOCKS_CATEGORY,
 } from "../config.js";
+import { summarizeIncomeYear } from "../core/income-summary.js";
 import { appState, commitChange } from "../core/store.js";
 import { currentMonth, currentYear, formatDate, monthLabel } from "../utils/dates.js";
 import { byId } from "../utils/dom.js";
@@ -192,17 +193,15 @@ function familyDebtsCard(data) {
 
 function incomeCard(data) {
   const year = currentYear();
-  const entries = data.income.filter((entry) => entry.month.startsWith(year));
-  if (entries.length === 0) {
+  const summary = summarizeIncomeYear(data, year);
+  if (!summary.hasData) {
     return summaryCard({ screen: "income", title: "Revenus", value: "–", detail: `Rien de saisi en ${year}`, link: "Saisir un mois" });
   }
-  const monthCount = new Set(entries.map((entry) => entry.month)).size;
-  const total = entries.reduce((sum, entry) => sum + toNumber(entry.taxable), 0);
   return summaryCard({
     screen: "income",
-    title: "Revenus du foyer",
-    value: escapeHtml(formatEuros(total / monthCount)),
-    detail: `moyenne mensuelle ${year} · ${pluralize(monthCount, "mois", "mois")}`,
+    title: `Revenus estimés ${year}`,
+    value: escapeHtml(formatEuros(summary.estimate)),
+    detail: `${formatEuros(summary.received)} déjà perçus · ${formatEuros(summary.monthlyAverage)} par mois`,
     link: "Voir les revenus",
   });
 }

@@ -1,6 +1,6 @@
 // Structure des données du coffre, valeurs par défaut et conversion des anciens fichiers.
 
-import { DEFAULT_ACCOUNT_NAME, DEFAULT_PEOPLE } from "../config.js";
+import { DEFAULT_ACCOUNT_NAME, DEFAULT_CONTRIBUTION_RATE, DEFAULT_PEOPLE } from "../config.js";
 import { createId } from "../utils/ids.js";
 
 export const SCHEMA_VERSION = 2;
@@ -22,6 +22,10 @@ export const SCHEMA_VERSION = 2;
  * - familyDebts    : dettes entre proches { id, label, debtor, creditor, amount, note }
  * - repayments     : virements { id, debtId, date, amount, note }
  * - income         : revenus mensuels { id, month, person, taxable, net, note }
+ * - business       : réglages de l'auto-entreprise { contributionRate } (en %)
+ * - businessIncome : chiffre d'affaires de l'auto-entreprise
+ *                    { id, label, month, status, revenue, profit, person, note }
+ *                    profit vide = calculé avec le taux de cotisations
  */
 export function createEmptyData() {
   return {
@@ -40,6 +44,8 @@ export function createEmptyData() {
     familyDebts: [],
     repayments: [],
     income: [],
+    business: { contributionRate: DEFAULT_CONTRIBUTION_RATE },
+    businessIncome: [],
   };
 }
 

@@ -629,3 +629,25 @@ select {
     bottom: calc(var(--tab-bar-height) + 8px + env(safe-area-inset-bottom));
   }
 }
+
+/* Petit bouton texte dans une ligne de liste */
+.text-button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.text-button:hover {
+  background: var(--color-surface);
+}
+
+.tag--paid { color: var(--color-positive); }
+.tag--invoiced { color: var(--color-warning); }
+.tag--inProgress,
+.tag--quote { color: var(--color-text-muted); }

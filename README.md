@@ -27,6 +27,9 @@ js/
     portfolio.js           Positions, PRU, plus-values, dividendes, espèces
     wealth.js              Patrimoine net et répartition
     model.js               Assemble les calculs pour l'affichage
+    income-forecast.js     Prévision des salaires (salaire habituel, primes détectées)
+    business.js            Auto-entreprise : bénéfice après URSSAF, synthèse annuelle
+    income-summary.js      Revenus d'une année : salaires + auto-entreprise
   ui/                      Briques d'interface réutilisables
     app-bar.js             Barre du haut (vue, enregistrement, menu)
     form-panel.js          Formulaire repliable « + Ajouter »
@@ -44,7 +47,8 @@ js/
     assets-view.js         Épargne, crédits, foyer
     budget-view.js         Budget
     family-debts-view.js   Remboursements entre proches
-    income-view.js         Revenus
+    income-view.js         Revenus : statistiques, salaires mois par mois
+    business-view.js       Revenus › Auto-entreprise
   utils/                   Formats, dates, raccourcis DOM, identifiants
 sw.js                      Fonctionnement hors ligne
 ```
@@ -59,6 +63,14 @@ Principes suivis :
 ## Format des données
 
 Le schéma complet est décrit en tête de `js/core/schema.js`. Les coffres de la première version (clés courtes comme `tx`, `acct`, `qty`…) sont convertis automatiquement à l'ouverture. L'import JSON accepte les deux formats.
+
+## Tests
+
+Les calculs (prévision des salaires, auto-entreprise) sont testés avec le lanceur intégré à Node.js :
+
+```bash
+node --test tests/*.mjs
+```
 
 ## Lancer en local
 
