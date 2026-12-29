@@ -28,6 +28,7 @@ js/
     wealth.js              Patrimoine net et répartition
     model.js               Assemble les calculs pour l'affichage
     income-forecast.js     Prévision des salaires (salaire habituel, primes détectées)
+    budget.js              Budget : revenus pris dans la page Revenus, charges ramenées au mois, endettement
     business.js            Auto-entreprise : bénéfice après URSSAF, synthèse annuelle
     income-summary.js      Revenus d'une année : salaires + auto-entreprise
     income-import.js       Lecture des bulletins de paie et du texte à importer
@@ -46,7 +47,7 @@ js/
     journal-view.js        Bourse › Journal des opérations
     statements-view.js     Relevé du mois et tableau d'évolution
     assets-view.js         Épargne, crédits, foyer
-    budget-view.js         Budget
+    budget-view.js         Budget : reste à vivre, répartition, revenus, charges par rubrique
     family-debts-view.js   Remboursements entre proches
     income-view.js         Revenus : statistiques, salaires mois par mois
     income-import-view.js  Revenus › Import de bulletins (PDF ou texte), vérification avant import

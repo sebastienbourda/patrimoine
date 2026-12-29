@@ -1,7 +1,7 @@
 // Hors ligne : la page vient du réseau, ou du cache sans connexion.
 // Aucune donnée personnelle ne passe par ici : le coffre reste un fichier à toi.
 
-const CACHE_NAME = "patrimoine-v6";
+const CACHE_NAME = "patrimoine-v7";
 
 const APP_FILES = [
   "./",
@@ -17,6 +17,7 @@ const APP_FILES = [
   "js/main.js",
   "js/config.js",
   "js/core/crypto.js",
+  "js/core/budget.js",
   "js/core/business.js",
   "js/core/household.js",
   "js/core/income-forecast.js",

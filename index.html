@@ -327,23 +327,52 @@
 
       <!-- ============ Budget ============ -->
       <div class="screen" data-screen="budget">
-        <section class="section">
-          <h2 class="section__title">Budget mensuel <small id="budget-count"></small></h2>
-          <p class="section__intro">Le budget prévisionnel du foyer, par mois.</p>
-          <div class="stat-grid stat-grid--wide" id="budget-stats"></div>
-          <div id="budget-sections"></div>
-          <button class="add-button" type="button" data-opens="budget-form">Ajouter une ligne</button>
-          <form class="form-panel" id="budget-form">
-            <label class="field">Rubrique<select name="section" id="budget-section"></select></label>
-            <label class="field">Libellé<input name="label" required autocomplete="off" placeholder="ex. Prêt immobilier"></label>
-            <label class="field">Montant mensuel (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
-            <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
-            <div class="form-panel__actions">
-              <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
-              <button class="button" type="button" data-cancel>Annuler</button>
+        <section class="section page-header">
+          <div class="page-header__top">
+            <h2 class="section__title">Budget mensuel</h2>
+          </div>
+          <div class="page-header__grid">
+            <div>
+              <p class="label">Reste à vivre par mois</p>
+              <p class="page-header__amount" id="budget-leftover"></p>
+              <p class="muted" id="budget-leftover-details"></p>
+              <div class="stacked-bar" id="budget-bar"></div>
+              <ul class="legend" id="budget-legend"></ul>
             </div>
-          </form>
+            <div class="stat-grid" id="budget-stats"></div>
+          </div>
+          <ul class="insights" id="budget-insights"></ul>
         </section>
+
+        <section class="section">
+          <h2 class="section__title">Revenus du mois <small id="budget-income-total"></small></h2>
+          <div class="choice-group" id="budget-income-source" role="radiogroup" aria-label="Origine des revenus"></div>
+          <p class="section__intro" id="budget-income-hint"></p>
+          <ul class="list" id="budget-income-list"></ul>
+          <div class="budget-anchor" data-section="Revenus"></div>
+          <button class="add-button" type="button" data-add-section="Revenus">Autre revenu</button>
+        </section>
+
+        <section class="section">
+          <h2 class="section__title">Charges et épargne <small id="budget-count"></small></h2>
+          <p class="section__intro">Saisis chaque dépense à son rythme réel (par mois, par trimestre ou par an) : elle est ramenée au mois.</p>
+          <div id="budget-sections"></div>
+          <div class="budget-anchor" data-section=""></div>
+          <button class="add-button" type="button" data-add-section="">Ajouter une dépense</button>
+        </section>
+
+        <form class="form-panel" id="budget-form">
+          <label class="field">Rubrique<select name="section" id="budget-section"></select></label>
+          <label class="field">Libellé<input name="label" required autocomplete="off" placeholder="ex. Prêt immobilier"></label>
+          <label class="field">Montant (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
+          <label class="field">Rythme<select name="frequency" id="budget-frequency"></select></label>
+          <label class="field field--wide">Note<input name="note" autocomplete="off"></label>
+          <p class="form-panel__hint muted" id="budget-form-hint"></p>
+          <div class="form-panel__actions">
+            <button class="button button--primary" type="submit" data-submit-label>Ajouter</button>
+            <button class="button" type="button" data-cancel>Annuler</button>
+          </div>
+        </form>
       </div>
 
       <!-- ============ Remboursements entre proches ============ -->
@@ -386,8 +415,8 @@
       <!-- ============ Revenus ============ -->
       <div class="screen" data-screen="income">
 
-        <section class="section income-header">
-          <div class="income-header__top">
+        <section class="section page-header">
+          <div class="page-header__top">
             <h2 class="section__title">Revenus</h2>
             <div class="year-stepper" id="income-year" role="group" aria-label="Année des revenus">
               <button class="icon-button icon-button--outlined" type="button" data-step="-1" aria-label="Année précédente">‹</button>
@@ -395,10 +424,10 @@
               <button class="icon-button icon-button--outlined" type="button" data-step="1" aria-label="Année suivante">›</button>
             </div>
           </div>
-          <div class="income-header__grid">
+          <div class="page-header__grid">
             <div>
               <p class="label" id="income-estimate-label">Revenus estimés du foyer</p>
-              <p class="income-header__amount" id="income-estimate"></p>
+              <p class="page-header__amount" id="income-estimate"></p>
               <p class="muted" id="income-estimate-details"></p>
               <div class="stacked-bar" id="income-estimate-bar"></div>
               <ul class="legend" id="income-estimate-legend"></ul>

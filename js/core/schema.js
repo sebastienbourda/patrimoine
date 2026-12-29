@@ -1,6 +1,8 @@
 // Structure des données du coffre, valeurs par défaut et conversion des anciens fichiers.
 
-import { DEFAULT_ACCOUNT_NAME, DEFAULT_CONTRIBUTION_RATE, DEFAULT_PEOPLE } from "../config.js";
+import {
+  DEFAULT_ACCOUNT_NAME, DEFAULT_BUDGET_INCOME_SOURCE, DEFAULT_CONTRIBUTION_RATE, DEFAULT_PEOPLE,
+} from "../config.js";
 import { createId } from "../utils/ids.js";
 
 export const SCHEMA_VERSION = 2;
@@ -18,7 +20,9 @@ export const SCHEMA_VERSION = 2;
  * - debts          : crédits { id, name, balance, owner, institution, note, updatedOn }
  * - statements     : relevés mensuels { "2026-12": { date, balances: { [id]: montant }, portfolios: { [compte]: valeur } } }
  * - legacySnapshots: anciens points d'historique { date, net, gross, stocks, invested, debts }
- * - budget         : lignes du budget { id, section, label, amount, note }
+ * - budget         : lignes du budget { id, section, label, amount, frequency, note }
+ *                    frequency : monthly (par défaut), quarterly ou yearly
+ * - budgetSettings : réglages du budget { incomeSource } (usual, average ou manual)
  * - familyDebts    : dettes entre proches { id, label, debtor, creditor, amount, note }
  * - repayments     : virements { id, debtId, date, amount, note }
  * - income         : revenus mensuels { id, month, person, taxable, net, note }
@@ -41,6 +45,7 @@ export function createEmptyData() {
     statements: {},
     legacySnapshots: [],
     budget: [],
+    budgetSettings: { incomeSource: DEFAULT_BUDGET_INCOME_SOURCE },
     familyDebts: [],
     repayments: [],
     income: [],

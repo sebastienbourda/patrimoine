@@ -1,8 +1,9 @@
 // Synthèse : patrimoine net, répartition, chiffres clés, aperçu des rubriques, historique.
 
 import {
-  BUDGET_INCOME_SECTION, CATEGORY_COLORS, HOUSEHOLD_VIEW, STOCKS_CATEGORY,
+  CATEGORY_COLORS, HOUSEHOLD_VIEW, STOCKS_CATEGORY,
 } from "../config.js";
+import { summarizeBudget } from "../core/budget.js";
 import { summarizeIncomeYear } from "../core/income-summary.js";
 import { appState, commitChange } from "../core/store.js";
 import { currentMonth, currentYear, formatDate, monthLabel } from "../utils/dates.js";
@@ -161,17 +162,15 @@ function statementCard({ data, netWorthOfStatement }) {
 }
 
 function budgetCard(data) {
-  if (data.budget.length === 0) {
+  const budget = summarizeBudget(data);
+  if (!budget.hasLines && !budget.income) {
     return summaryCard({ screen: "budget", title: "Budget", value: "–", detail: "Pas encore de budget", link: "Créer le budget" });
   }
-  const income = data.budget.filter((line) => line.section === BUDGET_INCOME_SECTION).reduce((sum, line) => sum + toNumber(line.amount), 0);
-  const spending = data.budget.filter((line) => line.section !== BUDGET_INCOME_SECTION).reduce((sum, line) => sum + toNumber(line.amount), 0);
-  const leftOver = income - spending;
   return summaryCard({
     screen: "budget",
     title: "Reste à vivre",
-    value: `<span class="${trendClass(leftOver)}">${escapeHtml(formatSignedEuros(leftOver))}</span>`,
-    detail: "par mois, épargne déduite",
+    value: `<span class="${trendClass(budget.leftOver)}">${escapeHtml(formatSignedEuros(budget.leftOver))}</span>`,
+    detail: budget.income ? `par mois, épargne déduite · charges ${Math.round(budget.spendingRate * 100)} % des revenus` : "par mois, épargne déduite",
     link: "Voir le budget",
   });
 }

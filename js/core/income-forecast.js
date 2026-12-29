@@ -15,15 +15,18 @@ const BONUS_MIN_RATIO = 0.15;
 /** …et d'au moins 100 €. */
 const BONUS_MIN_AMOUNT = 100;
 
-/** Prévision pour chaque membre du foyer. */
-export function forecastSalaries(income, people, year) {
-  return people.map((person) => forecastPerson(income, person, Number(year)));
+/**
+ * Prévision pour chaque membre du foyer.
+ * @param field montant étudié : « taxable » (net imposable, par défaut) ou « net » (net versé)
+ */
+export function forecastSalaries(income, people, year, { field = "taxable" } = {}) {
+  return people.map((person) => forecastPerson(income, person, Number(year), field));
 }
 
-function forecastPerson(income, person, year) {
+function forecastPerson(income, person, year, field) {
   const amountsOf = (someYear) => monthsOfYear(someYear).map((month) => {
     const entry = income.find((item) => item.month === month && item.person === person);
-    return entry ? toNumber(entry.taxable) : null;
+    return entry && entry[field] != null && entry[field] !== "" ? toNumber(entry[field]) : null;
   });
   const previous = amountsOf(year - 1);
   const current = amountsOf(year);
