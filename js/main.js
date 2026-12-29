@@ -19,7 +19,7 @@ import { initAccounts, renderAccounts } from "./views/accounts-view.js";
 import { initAssets, renderAssets } from "./views/assets-view.js";
 import { initBudget, renderBudget } from "./views/budget-view.js";
 import { initFamilyDebts, renderFamilyDebts } from "./views/family-debts-view.js";
-import { initIncome, renderIncome } from "./views/income-view.js";
+import { initIncome, renderIncome, resetIncomeYear } from "./views/income-view.js";
 import { initJournal, renderJournal } from "./views/journal-view.js";
 import { initOverview, renderOverview } from "./views/overview-view.js";
 import { initPositions, renderPositions } from "./views/positions-view.js";
@@ -76,6 +76,7 @@ function renderApp() {
 async function openApp(data, { isNewVault }) {
   loadData(data);
   resetStatementMonth();
+  resetIncomeYear();
   hideLockScreen();
   showScreen(screenFromAddress());
   window.scrollTo(0, 0);

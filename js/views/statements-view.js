@@ -5,19 +5,22 @@ import { accountOwner, listOwners } from "../core/household.js";
 import { buildModel } from "../core/model.js";
 import { appState, commitChange } from "../core/store.js";
 import {
-  currentMonth, formatDate, monthLabel, monthShortName, monthsOfYear, previousMonth, todayIso, yearsFrom,
+  currentMonth, formatDate, monthLabel, monthShortName, monthsOfYear, previousMonth, todayIso,
 } from "../utils/dates.js";
-import { byId, isEditingInside, setSelectOptions } from "../utils/dom.js";
+import { byId, isEditingInside } from "../utils/dom.js";
 import { escapeHtml, formatEuros, formatPercent, formatSignedEuros, pluralize, toNumber, trendClass } from "../utils/format.js";
 import { getActiveScreen } from "../ui/navigation.js";
 import { showToast } from "../ui/toast.js";
+import { YearStepper } from "../ui/year-stepper.js";
+
+let evolutionYear;
 
 export function initStatements() {
   byId("statement-month").addEventListener("change", renderStatementForm);
   byId("statement-rows").addEventListener("input", renderStatementTotal);
   byId("statement-form").addEventListener("submit", saveStatement);
   byId("statement-delete-button").addEventListener("click", deleteStatement);
-  byId("evolution-year").addEventListener("change", () => renderEvolution(buildModel()));
+  evolutionYear = new YearStepper("evolution-year", { onChange: () => renderEvolution(buildModel()) });
 }
 
 /** Ouvre le relevé d'un mois (utilisé depuis la Synthèse). */
@@ -30,6 +33,7 @@ export function openStatementForMonth(month) {
 /** À l'ouverture d'un coffre : relevé du mois en cours. */
 export function resetStatementMonth() {
   byId("statement-month").value = currentMonth();
+  evolutionYear.setYear(currentMonth().slice(0, 4));
 }
 
 export function renderStatements(model) {
@@ -162,7 +166,7 @@ function saveStatement(event) {
   data.statements[month] = statement;
   if (isLatestStatement(month)) updateCurrentValues(statement);
 
-  byId("evolution-year").value = month.slice(0, 4);
+  evolutionYear.setYear(month.slice(0, 4));
   commitChange();
   renderStatementForm();
   showToast(`Relevé de ${monthLabel(month)} enregistré`);
@@ -204,9 +208,7 @@ function deleteStatement() {
 /* ---------- Tableau d'évolution ---------- */
 
 function renderEvolution({ data, viewer, shareOfOwner, netWorthOfStatement }) {
-  const yearSelect = byId("evolution-year");
-  setSelectOptions(yearSelect, yearsFrom(Object.keys(data.statements)));
-  const year = yearSelect.value;
+  const year = evolutionYear.year;
   const months = monthsOfYear(year);
   const statements = months.map((month) => data.statements[month]);
   const hasStatement = statements.map(Boolean);

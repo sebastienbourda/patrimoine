@@ -63,10 +63,3 @@ export function previousMonth(month) {
 export function monthsOfYear(year) {
   return Array.from({ length: 12 }, (_, index) => `${year}-${pad(index + 1)}`);
 }
-
-/** Années présentes dans une liste de dates ou de mois, plus l'année en cours, de la plus récente à la plus ancienne. */
-export function yearsFrom(datesOrMonths) {
-  const years = new Set(datesOrMonths.map((value) => value.slice(0, 4)));
-  years.add(currentYear());
-  return [...years].sort().reverse();
-}
