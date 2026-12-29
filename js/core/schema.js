@@ -25,7 +25,9 @@ export const SCHEMA_VERSION = 2;
  * - budgetSettings : réglages du budget { incomeSource } (usual, average ou manual)
  * - familyDebts    : dettes entre proches { id, label, debtor, creditor, amount, note }
  * - repayments     : virements { id, debtId, date, amount, note }
- * - income         : revenus mensuels { id, month, person, taxable, net, note }
+ * - income         : revenus mensuels { id, month, person, taxable, net, withholding, note }
+ *                    withholding : impôt prélevé à la source sur le bulletin
+ * - taxSettings    : simulateur d'impôt (situation, enfants, frais réels par personne…), voir core/tax.js
  * - bonuses        : primes hors bulletin (prime trimestrielle, intéressement, participation…)
  *                    { id, type, month, person, amount (net), destination (paid ou invested), note }
  * - business       : réglages de l'auto-entreprise { contributionRate } (en %)
@@ -51,6 +53,7 @@ export function createEmptyData() {
     familyDebts: [],
     repayments: [],
     income: [],
+    taxSettings: {},
     bonuses: [],
     business: { contributionRate: DEFAULT_CONTRIBUTION_RATE },
     businessIncome: [],

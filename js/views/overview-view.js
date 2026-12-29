@@ -4,6 +4,7 @@ import {
   CATEGORY_COLORS, HOUSEHOLD_VIEW, STOCKS_CATEGORY,
 } from "../config.js";
 import { summarizeBudget } from "../core/budget.js";
+import { simulateIncomeTax } from "../core/tax.js";
 import { summarizeIncomeYear } from "../core/income-summary.js";
 import { appState, commitChange } from "../core/store.js";
 import { currentMonth, currentYear, formatDate, monthLabel } from "../utils/dates.js";
@@ -128,6 +129,7 @@ function renderSummaryCards(model) {
     budgetCard(model.data),
     familyDebtsCard(model.data),
     incomeCard(model.data),
+    taxCard(model.data),
   ].join("");
 }
 
@@ -158,6 +160,25 @@ function statementCard({ data, netWorthOfStatement }) {
     value: escapeHtml(formatEuros(lastNetWorth)),
     detail: monthLabel(lastMonth) + change,
     link: lastMonth === currentMonth() ? "Voir l'évolution" : `Faire le relevé de ${monthLabel(currentMonth())}`,
+  });
+}
+
+function taxCard(data) {
+  const year = currentYear();
+  const result = simulateIncomeTax(data, year);
+  if (!result.taxableIncome) {
+    return summaryCard({ screen: "income", title: "Impôt", value: "–", detail: `Rien à estimer pour ${year}`, link: "Voir les revenus" });
+  }
+  const balance = result.withholding.isComplete
+    ? result.balance > 0.5 ? `${formatEuros(result.balance)} à payer en ${Number(year) + 1}`
+      : result.balance < -0.5 ? `${formatEuros(-result.balance)} remboursés en ${Number(year) + 1}` : "rien à régulariser"
+    : `tranche à ${result.bareme.marginalRate} %`;
+  return summaryCard({
+    screen: "income",
+    title: `Impôt estimé ${year}`,
+    value: escapeHtml(formatEuros(result.totalTax)),
+    detail: escapeHtml(balance),
+    link: "Voir le détail",
   });
 }
 

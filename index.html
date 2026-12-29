@@ -481,6 +481,7 @@
             <label class="field">Personne<select name="person" data-people-options></select></label>
             <label class="field">Net imposable (€)<input name="taxable" type="number" step="any" min="0" required inputmode="decimal"></label>
             <label class="field">Net versé (€)<input name="net" type="number" step="any" min="0" inputmode="decimal"></label>
+            <label class="field">Impôt prélevé (€)<input name="withholding" type="number" step="any" min="0" inputmode="decimal" placeholder="prélèvement à la source"></label>
             <label class="field field--wide">Note<input name="note" autocomplete="off" placeholder="ex. prime, 13e mois"></label>
             <div class="form-panel__actions">
               <button class="button button--primary" type="submit" id="income-save-button">Enregistrer</button>
@@ -545,6 +546,55 @@
               <span class="form-panel__hint" id="business-hint"></span>
             </div>
           </form>
+        </section>
+
+        <section class="section" id="tax-section">
+          <h2 class="section__title">Impôt sur le revenu <small id="tax-year-label"></small></h2>
+          <p class="section__intro">Estimation de l'impôt du foyer à partir des revenus ci-dessus, comparée au prélèvement à la source de tes bulletins. Une estimation, pas le calcul officiel.</p>
+          <div class="page-header__grid">
+            <div>
+              <p class="label" id="tax-balance-label"></p>
+              <p class="page-header__amount" id="tax-balance"></p>
+              <p class="muted" id="tax-balance-details"></p>
+            </div>
+            <div class="stat-grid" id="tax-stats"></div>
+          </div>
+          <ul class="insights" id="tax-insights"></ul>
+
+          <details class="tax-steps">
+            <summary>Détail du calcul</summary>
+            <div class="table-scroll"><table class="data-table tax-steps__table" id="tax-steps"></table></div>
+          </details>
+
+          <h3 class="section__subtitle">Ta situation</h3>
+          <div class="form-panel form-panel--always-open" id="tax-household">
+            <label class="field">Situation<select data-tax-setting="situation">
+              <option value="couple">Marié ou pacsé</option>
+              <option value="single">Célibataire, divorcé ou veuf</option>
+            </select></label>
+            <label class="field">Enfants à charge<input data-tax-setting="children" type="number" min="0" step="1" inputmode="numeric"></label>
+            <label class="field">Auto-entreprise<select data-tax-setting="microEnterpriseRegime">
+              <option value="standard">Abattement forfaitaire (barème)</option>
+              <option value="flatTax">Versement libératoire</option>
+            </select></label>
+            <label class="field">Versements PER de l'année (€)<input data-tax-setting="retirementSavings" type="number" min="0" step="any" inputmode="decimal" placeholder="déductibles"></label>
+            <label class="field">Dons aux associations (€)<input data-tax-setting="donations" type="number" min="0" step="any" inputmode="decimal" placeholder="réduction de 66 %"></label>
+            <label class="field">Crédits d'impôt (€)<input data-tax-setting="taxCredits" type="number" min="0" step="any" inputmode="decimal" placeholder="garde d'enfant, emploi à domicile…"></label>
+            <label class="field">Acomptes déjà payés (€)<input data-tax-setting="advancePayments" type="number" min="0" step="any" inputmode="decimal" placeholder="auto-entreprise…"></label>
+          </div>
+
+          <h3 class="section__subtitle">Frais professionnels : 10 % ou frais réels</h3>
+          <p class="section__intro">Compare la déduction de 10 % à tes frais réels (trajets au barème kilométrique, repas, autres frais) et garde la plus avantageuse.</p>
+          <div class="tax-expenses" id="tax-expenses"></div>
+
+          <details class="tax-rules" id="tax-rules">
+            <summary>Paramètres fiscaux <small id="tax-rules-status"></small></summary>
+            <p class="section__intro" id="tax-rules-intro"></p>
+            <div id="tax-rules-editor"></div>
+            <div class="form-panel__actions">
+              <button class="button" type="button" id="tax-rules-reset">Revenir aux valeurs officielles</button>
+            </div>
+          </details>
         </section>
       </div>
 

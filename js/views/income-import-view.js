@@ -13,7 +13,7 @@ import { showToast } from "../ui/toast.js";
 
 /**
  * Lignes en attente d'import :
- * {id, source, month, person, personFound, taxable, net, warnings, included}
+ * {id, source, month, person, personFound, taxable, net, withholding, warnings, included}
  */
 let pendingRows = [];
 let onImported = () => {};
@@ -133,7 +133,7 @@ function readPastedText() {
   renderReview();
 }
 
-function addRow({ source, month = null, person = null, taxable = null, net = null, warnings = [] }) {
+function addRow({ source, month = null, person = null, taxable = null, net = null, withholding = null, warnings = [] }) {
   pendingRows.push({
     id: createId(),
     source,
@@ -142,6 +142,7 @@ function addRow({ source, month = null, person = null, taxable = null, net = nul
     personFound: Boolean(person),
     taxable,
     net,
+    withholding,
     warnings,
     included: true,
   });
@@ -162,7 +163,7 @@ function updateRowFromInput(event) {
   else if (name === "person") {
     row.person = input.value;
     row.personFound = true;
-  } else if (name === "taxable" || name === "net") {
+  } else if (name === "taxable" || name === "net" || name === "withholding") {
     const value = input.value.trim().replace(/\s/g, "").replace(",", ".");
     row[name] = value === "" ? null : Number(value);
   } else row[name] = input.value || null;
@@ -188,8 +189,10 @@ function reviewRows() {
 
     const current = existing.get(key);
     if (!current) return { row, status: "new", label: "Nouveau" };
-    const sameValues = Number(current.taxable) === row.taxable && (current.net ?? null) === (row.net ?? null);
-    if (sameValues) return { row, status: "same", label: "Déjà saisi" };
+    const sameAmounts = Number(current.taxable) === row.taxable && (current.net ?? null) === (row.net ?? null);
+    const sameWithholding = row.withholding == null || Number(current.withholding ?? NaN) === row.withholding;
+    if (sameAmounts && sameWithholding) return { row, status: "same", label: "Déjà saisi" };
+    if (sameAmounts) return { row, status: "replace", label: "Ajoute l'impôt prélevé" };
     return { row, status: "replace", label: `Remplace ${formatEuros(Number(current.taxable))}` };
   });
 }
@@ -265,6 +268,7 @@ function renderRow(item) {
       <label class="field">Personne<select data-field="person">${personOptions}</select></label>
       ${amountField("taxable", "Net imposable (€)")}
       ${amountField("net", "Net versé (€)")}
+      ${amountField("withholding", "Impôt prélevé (€)")}
     </div>
   </li>`;
 }
@@ -289,8 +293,12 @@ function importRows() {
     if (existing) {
       existing.taxable = row.taxable;
       existing.net = row.net;
+      if (row.withholding != null) existing.withholding = row.withholding;
     } else {
-      income.push({ id: createId(), month: row.month, person: row.person, taxable: row.taxable, net: row.net, note: "" });
+      income.push({
+        id: createId(), month: row.month, person: row.person,
+        taxable: row.taxable, net: row.net, withholding: row.withholding, note: "",
+      });
     }
   }
 

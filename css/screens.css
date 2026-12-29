@@ -678,3 +678,166 @@
 .list-row.is-forecast .list-row__title {
   color: var(--color-text-muted);
 }
+
+/* ---------- Revenus › Impôt sur le revenu ---------- */
+
+#tax-balance.is-negative { color: var(--color-negative); }
+#tax-balance.is-positive { color: var(--color-positive); }
+
+.tax-steps {
+  margin-top: 16px;
+}
+
+.tax-steps summary,
+.tax-person__actual summary {
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tax-steps__table {
+  margin-top: 10px;
+}
+
+.tax-steps__table td:first-child {
+  white-space: normal;
+}
+
+.tax-expenses {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.tax-person {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.tax-person__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tax-person__header .choice-group {
+  margin-top: 0;
+}
+
+.tax-person__name {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tax-person__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.tax-person__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.tax-person__details {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.checkbox-field input {
+  width: 20px;
+  min-height: 0;
+  height: 20px;
+  accent-color: var(--color-accent);
+}
+
+/* Paramètres fiscaux modifiables */
+.tax-rules {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.tax-rules > summary {
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tax-rules > summary small {
+  color: var(--color-warning);
+}
+
+.rules-group {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.rules-group > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rules-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) repeat(2, minmax(0, 1.2fr));
+  align-items: end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rules-row:has(> .field:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rules-row__label {
+  align-self: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rules-row__fixed {
+  align-self: center;
+  font-size: 14px;
+}
+
+.rules-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rules-subgroup__title {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rules-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tax-rules .form-panel__actions [hidden] {
+  display: none;
+}
