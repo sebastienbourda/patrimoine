@@ -65,6 +65,35 @@ test("bulletin : net imposable et son cumul sur la même ligne, libellés accent
   assert.equal(result.net, 2731.41);
 });
 
+test("bulletin : récapitulatif arrondi, net fiscal exact ailleurs, congés payés à côté", () => {
+  // Disposition d'un bulletin réel (montants modifiés) : encadré des cumuls en euros ronds,
+  // ligne des congés juste en dessous, montants exacts plus bas.
+  const lines = [
+    "Du 10-02-2025 au 28-02-2025",
+    "BULLETIN DE PAIE",
+    "BOURDA Sebastien",
+    "Net à Payer 1084 Net à Payer 1084",
+    "Net imposable 1155 Net imposable 1155",
+    "Cumuls Mensuels Cumuls Annuels",
+    "CP En cours 1.70 0.00 1.70",
+    "1084,29 € NET A",
+    "PAYER :",
+    "NET A PAYER AU SALARIE (en euros) 1084,29",
+    "Impôt sur le revenu prélevé à la source [taux personnalisé] 1154,60 0% 0,00",
+    "NET A PAYER AVANT IMPOT SUR LE REVENU 1084,29",
+    "Net fiscal 1154,60",
+  ];
+  const result = parsePayslip(lines, { people: PEOPLE });
+  assert.deepEqual(result, { month: "2025-02", person: "Sébastien", taxable: 1154.6, net: 1084.29, warnings: [] });
+});
+
+test("bulletin : seul le récapitulatif arrondi est disponible", () => {
+  const lines = ["Paie de mars 2026", "Net imposable 1155", "CP En cours 1.70 0.00 1.70", "Net payé 1084"];
+  const result = parsePayslip(lines, { people: PEOPLE });
+  assert.equal(result.taxable, 1155);
+  assert.equal(result.net, 1084);
+});
+
 test("bulletin illisible : tout est signalé", () => {
   const result = parsePayslip([""], { people: PEOPLE });
   assert.deepEqual(result.warnings, ["mois non trouvé", "net imposable non trouvé", "net versé non trouvé"]);

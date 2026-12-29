@@ -79,7 +79,8 @@ export function findPerson(text, people) {
 
 /* ---------- Bulletin de paie ---------- */
 
-const TAXABLE_LABELS = [/\bnet\s+imposable\b/, /\bnet\s+fiscal\b/, /\bmontant\s+imposable\b/];
+const TAXABLE_LABELS = [/\bnet\s+imposable\b/, /\bnet\s+fiscal\b/, /\bmontant\s+imposable\b/]
+  .map((pattern) => ({ pattern }));
 
 /** Du plus fiable au moins fiable : le net versé est celui qui arrive sur le compte, après impôt. */
 const NET_PAID_LABELS = [
@@ -91,12 +92,15 @@ const NET_PAID_LABELS = [
 
 const PERIOD_LINE = /\b(periode|paie du|mois de|salaire de|bulletin de)\b/;
 
+/** Une ligne qui ne contient que des montants (valeur placée sous son libellé). */
+const isAmountsOnly = (line) => line != null && /\d/.test(line) && !/[a-z]/i.test(line.replace(/eur/gi, ""));
+
 /**
- * Montant qui suit un libellé : sur la même ligne, après le libellé,
- * sinon le premier montant de la ligne suivante (libellé au-dessus de la valeur).
- * Les lignes de cumul sont ignorées.
+ * Montant qui suit un libellé : sur la même ligne, après le libellé et avant un éventuel cumul,
+ * sinon sur la ligne suivante si elle ne contient que des montants.
+ * Les cumuls sont ignorés.
  */
-function amountAfterLabel(lines, pattern) {
+function amountAfterLabel(lines, pattern, { decimalsOnly }) {
   const globalPattern = new RegExp(pattern.source, "g");
   for (let index = 0; index < lines.length; index += 1) {
     // normalize garde la longueur de la ligne : les positions restent valables sur l'original
@@ -107,11 +111,29 @@ function amountAfterLabel(lines, pattern) {
       const start = match.index + match[0].length;
       const nextCumul = line.indexOf("cumul", start);
       const segment = lines[index].slice(start, nextCumul === -1 ? undefined : nextCumul);
-      const after = findAmounts(segment, { decimalsOnly: true });
+      const after = findAmounts(segment, { decimalsOnly });
       if (after.length > 0) return after[0].value;
 
-      const next = lines[index + 1] && findAmounts(lines[index + 1], { decimalsOnly: true });
-      if (next?.length > 0) return next[0].value;
+      const nextLine = lines[index + 1];
+      if (isAmountsOnly(nextLine)) {
+        const below = findAmounts(nextLine, { decimalsOnly });
+        if (below.length > 0) return below[0].value;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Premier montant trouvé pour une liste de libellés, du plus fiable au moins fiable.
+ * Les montants avec centimes passent d'abord : un bulletin affiche souvent
+ * le même montant arrondi dans un encadré récapitulatif.
+ */
+function findLabelledAmount(lines, labels) {
+  for (const decimalsOnly of [true, false]) {
+    for (const label of labels) {
+      const value = amountAfterLabel(lines, label.pattern, { decimalsOnly });
+      if (value != null) return { value, label };
     }
   }
   return null;
@@ -128,20 +150,11 @@ export function parsePayslip(lines, { people = [], fileName = "" } = {}) {
   const periodLines = lines.filter((line) => PERIOD_LINE.test(normalize(line)));
   const month = findMonth(periodLines.join("\n")) ?? findMonth(text) ?? findMonth(fileName);
 
-  let taxable = null;
-  for (const pattern of TAXABLE_LABELS) {
-    taxable = amountAfterLabel(lines, pattern);
-    if (taxable != null) break;
-  }
+  const taxable = findLabelledAmount(lines, TAXABLE_LABELS)?.value ?? null;
 
-  let net = null;
-  for (const label of NET_PAID_LABELS) {
-    net = amountAfterLabel(lines, label.pattern);
-    if (net != null) {
-      if (label.warning) warnings.push(label.warning);
-      break;
-    }
-  }
+  const netPaid = findLabelledAmount(lines, NET_PAID_LABELS);
+  const net = netPaid?.value ?? null;
+  if (netPaid?.label.warning) warnings.push(netPaid.label.warning);
 
   if (!month) warnings.push("mois non trouvé");
   if (taxable == null) warnings.push("net imposable non trouvé");
