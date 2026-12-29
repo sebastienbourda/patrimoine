@@ -265,18 +265,23 @@
 /* ---------- Budget ---------- */
 
 .budget-section {
-  margin-top: 18px;
+  margin-top: 14px;
+  padding: 14px 14px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
 }
 
 .budget-section__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 4px 10px;
-  padding: 6px;
+  gap: 6px 10px;
 }
 
 .budget-section__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 600;
 }
 
@@ -285,17 +290,84 @@
   font-size: 20px;
 }
 
+.budget-section__total small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 .budget-section__header .progress {
   grid-column: 1 / -1;
 }
 
-.budget-section__header .progress__fill {
-  background: var(--color-category-savings);
+.budget-section__share {
+  grid-column: 1 / -1;
+  font-size: 13px;
 }
 
-/* ---------- Revenus ---------- */
+.budget-section .list {
+  margin-top: 6px;
+}
 
-.income-header__top {
+.budget-section__add {
+  margin: 6px 0 4px;
+}
+
+.budget-section .form-panel,
+.budget-anchor .form-panel {
+  margin-bottom: 8px;
+}
+
+/* Choix exclusif présenté en pastilles (origine des revenus du budget) */
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice.is-selected {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#budget-leftover.is-negative {
+  color: var(--color-negative);
+}
+
+/* ---------- En-tête chiffré (Revenus, Budget) ---------- */
+
+.page-header__top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -303,7 +375,7 @@
   gap: 12px;
 }
 
-.income-header__grid {
+.page-header__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -311,12 +383,12 @@
 }
 
 @media (min-width: 820px) {
-  .income-header__grid {
+  .page-header__grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
 
-.income-header__amount {
+.page-header__amount {
   margin: 4px 0 6px;
   font-family: var(--font-display);
   font-size: clamp(40px, 8vw, 72px);
@@ -324,7 +396,7 @@
   color: var(--color-accent);
 }
 
-.income-header .stat-grid {
+.page-header .stat-grid {
   margin-top: 0;
 }
 
@@ -595,4 +667,8 @@
   margin-left: 8px;
   color: var(--color-text-muted);
   font-size: 13px;
+}
+
+.budget-section__add.is-hidden {
+  display: none;
 }
