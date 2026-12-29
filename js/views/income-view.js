@@ -12,12 +12,15 @@ import {
 import { showToast } from "../ui/toast.js";
 import { YearStepper } from "../ui/year-stepper.js";
 import { getIncludedStatuses, initBusiness, renderBusiness } from "./business-view.js";
+import { initBonuses, renderBonuses } from "./bonuses-view.js";
 import { initIncomeImport } from "./income-import-view.js";
 
 /** Couleurs des parts de l'estimation annuelle. */
 const ESTIMATE_PARTS = [
   { key: "salaryActual", label: "Salaires perçus", color: "var(--color-category-stocks)" },
   { key: "salaryForecast", label: "Salaires estimés", color: "var(--color-category-savings)" },
+  { key: "bonusActual", label: "Primes perçues", color: "light-dark(#7a5fb0, #a993d6)" },
+  { key: "bonusForecast", label: "Primes attendues", color: "light-dark(#c3b5e3, #54457a)" },
   { key: "businessReceived", label: "Auto-entreprise encaissé", color: "var(--color-category-cash)" },
   { key: "businessPlanned", label: "Projets auto-entreprise", color: "var(--color-category-real-estate)" },
 ];
@@ -33,6 +36,7 @@ export function initIncome() {
   form().addEventListener("submit", saveEntry);
   byId("income-delete-button").addEventListener("click", deleteEntry);
   yearStepper = new YearStepper("income-year", { onChange: showYear });
+  initBonuses();
   initBusiness();
   initIncomeImport({
     onImport: (latestMonth) => {
@@ -77,16 +81,19 @@ export function renderIncome({ data }) {
   renderHeader(summary);
   renderInsights(summary);
   renderIncomeTable(data, summary);
+  renderBonuses(data, year, summary);
   renderBusiness(data, year, summary);
 }
 
 /* ---------- En-tête : estimation de l'année ---------- */
 
 function renderHeader(summary) {
-  const { year, business } = summary;
+  const { year, business, bonuses } = summary;
   const parts = {
     salaryActual: summary.salaryActual,
     salaryForecast: summary.salaryForecast,
+    bonusActual: bonuses.actual.total,
+    bonusForecast: bonuses.forecast.total,
     businessReceived: business.received.profit,
     businessPlanned: business.planned.profit,
   };
@@ -94,7 +101,7 @@ function renderHeader(summary) {
   byId("income-estimate-label").textContent = `Revenus estimés du foyer en ${year}`;
   byId("income-estimate").textContent = formatEuros(summary.estimate);
   byId("income-estimate-details").textContent = summary.hasData
-    ? `${formatEuros(summary.received)} déjà perçus · ${formatEuros(summary.remaining)} estimés à venir`
+    ? `${formatEuros(summary.received)} déjà perçus · ${formatEuros(summary.remaining)} estimés à venir · ${formatEuros(summary.monthlyAverage)} par mois en moyenne`
     : `Saisis des salaires de ${year} ou de ${Number(year) - 1} pour obtenir une estimation.`;
 
   const visibleParts = ESTIMATE_PARTS.filter((part) => parts[part.key] > 0);
@@ -107,9 +114,12 @@ function renderHeader(summary) {
     .join("");
 
   const previousYear = Number(year) - 1;
-  const previousDetail = summary.previousTotal
-    ? `${formatEuros(summary.previousTotal)} en ${previousYear}${summary.previousMonthCount < 12 ? ` (${pluralize(summary.previousMonthCount, "mois", "mois")} saisis)` : ""}`
-    : `rien de saisi en ${previousYear}`;
+  let previousDetail = `rien de saisi en ${previousYear}`;
+  if (summary.previousTotal && summary.previousMonthCount === 0) previousDetail = `aucun salaire saisi en ${previousYear}`;
+  else if (summary.previousTotal) {
+    const partial = summary.previousMonthCount < 12 ? ` (${pluralize(summary.previousMonthCount, "mois", "mois")} saisis)` : "";
+    previousDetail = `${formatEuros(summary.previousTotal)} en ${previousYear}${partial}`;
+  }
 
   byId("income-stats").innerHTML = `
     <div class="stat">
@@ -123,9 +133,9 @@ function renderHeader(summary) {
       <span class="label">bénéfice${business.planned.profit ? `, dont ${formatEuros(business.planned.profit)} de projets` : " encaissé"}</span>
     </div>
     <div class="stat">
-      <span class="label">Moyenne mensuelle</span>
-      <strong>${formatEuros(summary.monthlyAverage)}</strong>
-      <span class="label">estimée sur 12 mois</span>
+      <span class="label">Primes et intéressement</span>
+      <strong>${formatEuros(bonuses.actual.total + bonuses.forecast.total)}</strong>
+      <span class="label">${bonuses.forecast.total ? `dont ${formatEuros(bonuses.forecast.total)} attendus` : "hors bulletin de paie"}</span>
     </div>
     <div class="stat">
       <span class="label">Par rapport à ${previousYear}</span>
@@ -227,7 +237,7 @@ function deleteEntry() {
 /* ---------- Tableau de l'année ---------- */
 
 function renderIncomeTable(data, summary) {
-  const { year, salaries, business } = summary;
+  const { year, salaries, business, bonuses } = summary;
   const months = monthsOfYear(year);
   const entryFor = (month, person) => data.income.find((entry) => entry.month === month && entry.person === person);
 
@@ -238,8 +248,11 @@ function renderIncomeTable(data, summary) {
   const bodyRows = months.map((month, index) => {
     const salaryMonths = salaries.map((person) => person.months[index]);
     const businessMonth = business.monthly[index];
-    const actualTotal = salaryMonths.reduce((sum, item) => sum + (item.actual ?? 0), 0) + businessMonth.received;
-    const estimatedPart = salaryMonths.reduce((sum, item) => sum + (item.forecast ?? 0), 0) + businessMonth.planned;
+    const bonusMonth = bonuses.monthly[index];
+    const actualTotal = salaryMonths.reduce((sum, item) => sum + (item.actual ?? 0), 0)
+      + bonusMonth.actual + businessMonth.received;
+    const estimatedPart = salaryMonths.reduce((sum, item) => sum + (item.forecast ?? 0), 0)
+      + bonusMonth.forecast + businessMonth.planned;
     const isFullyActual = estimatedPart === 0 && salaryMonths.some((item) => item.actual != null);
 
     const difference = isFullyActual && previousActualTotal != null ? actualTotal - previousActualTotal : null;
@@ -251,6 +264,7 @@ function renderIncomeTable(data, summary) {
     return `<tr>
       <td>${monthShortName(index)}</td>
       ${personCells}
+      ${bonusCell(bonusMonth)}
       ${businessCell(businessMonth)}
       <td>${householdCell(actualTotal, estimatedPart)}</td>
       <td class="${difference == null ? "" : trendClass(difference)}">${difference == null ? "" : formatSignedEuros(difference)}</td>
@@ -264,12 +278,12 @@ function renderIncomeTable(data, summary) {
     <thead><tr>
       <th>Mois</th>
       ${salaries.map((person) => `<th>${escapeHtml(person.person)}</th>`).join("")}
-      <th>Auto-entreprise</th><th>Foyer</th><th>Écart</th>
+      <th>Primes</th><th>Auto-entreprise</th><th>Foyer</th><th>Écart</th>
     </tr></thead>
     <tbody>
       ${bodyRows}
-      <tr class="row--total"><td>Perçu</td>${receivedCells}<td>${formatEuros(business.received.profit)}</td><td>${formatEuros(summary.received)}</td><td></td></tr>
-      <tr class="row--net-worth"><td>Estimation annuelle</td>${estimateCells}<td>${formatEuros(business.received.profit + business.planned.profit)}</td><td>${formatEuros(summary.estimate)}</td><td></td></tr>
+      <tr class="row--total"><td>Perçu</td>${receivedCells}<td>${formatEuros(bonuses.actual.total)}</td><td>${formatEuros(business.received.profit)}</td><td>${formatEuros(summary.received)}</td><td></td></tr>
+      <tr class="row--net-worth"><td>Estimation annuelle</td>${estimateCells}<td>${formatEuros(bonuses.actual.total + bonuses.forecast.total)}</td><td>${formatEuros(business.received.profit + business.planned.profit)}</td><td>${formatEuros(summary.estimate)}</td><td></td></tr>
     </tbody>`;
 }
 
@@ -291,6 +305,12 @@ function salaryCell(month, person, salaryMonth, entry) {
   return `<td>
     <button class="cell-button" type="button" data-month="${month}" data-person="${escapeHtml(person.person)}" title="${escapeHtml(title)}">${label}</button>${netPaid}
   </td>`;
+}
+
+function bonusCell({ actual, forecast }) {
+  const actualText = actual ? formatEuros(actual) : "";
+  const forecastText = forecast ? `<span class="is-estimated">≈ ${formatEuros(forecast)}</span>` : "";
+  return `<td>${actualText}${actual && forecast ? "<br>" : ""}${forecastText}</td>`;
 }
 
 function businessCell({ received, planned }) {

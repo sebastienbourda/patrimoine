@@ -491,6 +491,26 @@
         </section>
 
         <section class="section">
+          <h2 class="section__title">Primes et intéressement <small id="bonus-summary"></small></h2>
+          <p class="section__intro">Les primes versées hors bulletin de paie : prime trimestrielle, intéressement, participation. Indique pour chacune si tu l'as fait verser sur ton compte ou placée (PEE, PER). Celles de l'an passé sont attendues aux mêmes mois.</p>
+          <div class="stat-grid stat-grid--wide" id="bonus-stats"></div>
+          <ul class="list" id="bonus-list"></ul>
+          <button class="add-button" type="button" data-opens="bonus-form">Ajouter une prime</button>
+          <form class="form-panel" id="bonus-form">
+            <label class="field">Type<select name="type" id="bonus-type"></select></label>
+            <label class="field">Mois<input name="month" type="month" required></label>
+            <label class="field">Personne<select name="person" data-people-options></select></label>
+            <label class="field">Montant net (€)<input name="amount" type="number" step="any" min="0" required inputmode="decimal"></label>
+            <label class="field">Destination<select name="destination" id="bonus-destination"></select></label>
+            <label class="field field--wide">Note<input name="note" autocomplete="off" placeholder="ex. T3 2026"></label>
+            <div class="form-panel__actions">
+              <button class="button button--primary" type="submit" data-submit-label>Ajouter la prime</button>
+              <button class="button" type="button" data-cancel>Annuler</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="section">
           <h2 class="section__title">Auto-entreprise <small id="business-summary"></small></h2>
           <p class="section__intro">Le chiffre d'affaires et le bénéfice après cotisations URSSAF. Les factures en attente, les projets en cours et les devis permettent de voir leur effet sur l'année avant d'être encaissés.</p>
           <div class="toolbar">

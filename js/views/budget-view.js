@@ -166,6 +166,10 @@ function renderInsights(budget, data) {
     insights.push(`Les primes ne sont pas comptées : environ ${formatEuros(budget.bonusMonthly)} par mois en moyenne, en plus pour l'épargne.`);
   }
 
+  if (budget.investedBonusMonthly > 0) {
+    insights.push(`Primes placées en épargne salariale : environ ${formatEuros(budget.investedBonusMonthly)} par mois, en plus de l'épargne prévue.`);
+  }
+
   byId("budget-insights").innerHTML = insights
     .map((text) => `<li class="insights__item">${escapeHtml(text)}</li>`)
     .join("");

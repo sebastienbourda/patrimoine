@@ -63,6 +63,20 @@ export const CATEGORY_COLORS = {
   Autre: "var(--color-category-other)",
 };
 
+/** Primes hors bulletin de paie (épargne salariale) : type et destination. */
+export const BONUS_TYPES = {
+  quarterly: { label: "Prime trimestrielle" },
+  profitSharing: { label: "Intéressement" },
+  participation: { label: "Participation" },
+  other: { label: "Autre prime" },
+};
+export const BONUS_DESTINATIONS = {
+  paid: { label: "Versée sur le compte", shortLabel: "Versée" },
+  invested: { label: "Placée (PEE, PER…)", shortLabel: "Placée" },
+};
+/** Écart toléré (en mois) entre une prime de l'an passé et celle de cette année pour les rapprocher. */
+export const BONUS_MONTH_TOLERANCE = 1;
+
 /** Budget. */
 export const BUDGET_SECTIONS = [
   "Revenus", "Logement", "Transport", "Enfant", "Vie courante",

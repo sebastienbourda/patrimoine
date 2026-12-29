@@ -5,6 +5,7 @@ import {
   BUDGET_FREQUENCIES, BUDGET_INCOME_SECTION, BUDGET_INCOME_SOURCES, BUDGET_SAVINGS_SECTION, BUDGET_SECTIONS,
   BUSINESS_RECEIVED_STATUS, DEFAULT_BUDGET_FREQUENCY, DEFAULT_BUDGET_INCOME_SOURCE, LOAN_LABEL_PATTERN,
 } from "../config.js";
+import { summarizeBonusesYear } from "./bonuses.js";
 import { contributionRateOf, defaultIncludedStatuses, profitOf, summarizeBusinessYear } from "./business.js";
 import { forecastSalaries } from "./income-forecast.js";
 import { currentMonth, previousMonth } from "../utils/dates.js";
@@ -78,6 +79,7 @@ export function summarizeBudget(data, { today = currentMonth() } = {}) {
     largestSection,
     nonMonthlyCount: data.budget.filter((line) => (line.frequency ?? DEFAULT_BUDGET_FREQUENCY) !== DEFAULT_BUDGET_FREQUENCY).length,
     bonusMonthly: incomeSource === "usual" ? bonusesPerMonth(data, year) : 0,
+    investedBonusMonthly: investedBonusesPerMonth(data, year),
     hasLines: data.budget.length > 0,
   };
 }
@@ -111,6 +113,20 @@ function incomeFromIncomePage(data, year, today, source) {
     });
   });
 
+  if (source === "average") {
+    const bonuses = summarizeBonusesYear(data, year);
+    const paidBonuses = (bonuses.actual.paid + bonuses.forecast.paid) / 12;
+    if (paidBonuses > 0) {
+      lines.push({
+        kind: "bonus",
+        label: "Primes et intéressement versés",
+        amount: paidBonuses,
+        detail: `versés sur le compte en ${year}, divisés par 12`,
+        usesTaxable: false,
+      });
+    }
+  }
+
   const businessAmount = source === "usual"
     ? businessProfitLastTwelveMonths(data, today) / 12
     : (() => {
@@ -142,10 +158,21 @@ function businessProfitLastTwelveMonths(data, today) {
     .map((entry) => profitOf(entry, rate)));
 }
 
-/** Primes nettes attendues sur l'année, ramenées au mois (non comptées avec « salaires habituels »). */
+/**
+ * Primes attendues sur l'année, ramenées au mois, non comptées avec « salaires habituels » :
+ * primes du bulletin et primes hors bulletin versées sur le compte.
+ */
 function bonusesPerMonth(data, year) {
   const forecasts = forecastSalaries(data.income, data.people, year, { field: "net" });
-  return sum(forecasts.flatMap((forecast) => forecast.bonusAmounts)) / 12;
+  const payslipBonuses = sum(forecasts.flatMap((forecast) => forecast.bonusAmounts));
+  const bonuses = summarizeBonusesYear(data, year);
+  return (payslipBonuses + bonuses.actual.paid + bonuses.forecast.paid) / 12;
+}
+
+/** Primes placées (PEE, PER) sur l'année, ramenées au mois : de l'épargne en plus du budget. */
+function investedBonusesPerMonth(data, year) {
+  const bonuses = summarizeBonusesYear(data, year);
+  return (bonuses.actual.invested + bonuses.forecast.invested) / 12;
 }
 
 function sum(values) {
