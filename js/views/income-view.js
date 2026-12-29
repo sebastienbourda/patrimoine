@@ -1,21 +1,24 @@
 // Revenus : net imposable et net versé, par mois et par personne.
 
 import { appState, commitChange } from "../core/store.js";
-import { currentMonth, monthLabel, monthShortName, monthsOfYear, yearsFrom } from "../utils/dates.js";
-import { byId, fieldText, isEditingInside, setSelectOptions } from "../utils/dom.js";
+import { currentMonth, monthLabel, monthShortName, monthsOfYear } from "../utils/dates.js";
+import { byId, fieldText, isEditingInside } from "../utils/dom.js";
 import { createId } from "../utils/ids.js";
 import { escapeHtml, formatEuros, formatSignedEuros, pluralize, toNumber, trendClass } from "../utils/format.js";
 import { showToast } from "../ui/toast.js";
+import { YearStepper } from "../ui/year-stepper.js";
 
 const form = () => byId("income-form");
 const formField = (name) => form().elements.namedItem(name);
+
+let yearStepper;
 
 export function initIncome() {
   formField("month").addEventListener("change", showEntryOfSelectedMonth);
   formField("person").addEventListener("change", showEntryOfSelectedMonth);
   form().addEventListener("submit", saveEntry);
   byId("income-delete-button").addEventListener("click", deleteEntry);
-  byId("income-year").addEventListener("change", () => renderIncomeTable(appState.data));
+  yearStepper = new YearStepper("income-year", { onChange: showYear });
 
   byId("income-table").addEventListener("click", (event) => {
     const cell = event.target.closest("[data-month]");
@@ -25,6 +28,22 @@ export function initIncome() {
     showEntryOfSelectedMonth();
     form().scrollIntoView({ block: "center", behavior: "smooth" });
   });
+}
+
+/** À l'ouverture d'un coffre : année en cours. */
+export function resetIncomeYear() {
+  yearStepper.setYear(currentMonth().slice(0, 4));
+  formField("month").value = currentMonth();
+}
+
+/** Changer d'année : le formulaire passe au même mois de cette année, pour saisir directement. */
+function showYear(year) {
+  const month = formField("month").value || currentMonth();
+  if (!month.startsWith(year)) {
+    formField("month").value = `${year}-${month.slice(5, 7)}`;
+    showEntryOfSelectedMonth();
+  }
+  renderIncomeTable(appState.data);
 }
 
 export function renderIncome({ data }) {
@@ -69,7 +88,7 @@ function saveEntry(event) {
   if (existing) Object.assign(existing, entry);
   else appState.data.income.push(entry);
 
-  byId("income-year").value = entry.month.slice(0, 4);
+  yearStepper.setYear(entry.month.slice(0, 4));
   commitChange();
   updateFormButtons();
   showToast(`Revenus de ${monthLabel(entry.month)} (${entry.person}) enregistrés`);
@@ -95,9 +114,7 @@ function deleteEntry() {
 /* ---------- Tableau de l'année ---------- */
 
 function renderIncomeTable(data) {
-  const yearSelect = byId("income-year");
-  setSelectOptions(yearSelect, yearsFrom(data.income.map((entry) => entry.month)));
-  const year = yearSelect.value;
+  const year = yearStepper.year;
   const people = data.people;
   const entryFor = (month, person) => data.income.find((entry) => entry.month === month && entry.person === person);
 

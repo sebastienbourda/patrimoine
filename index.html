@@ -266,7 +266,13 @@
         <section class="section">
           <h2 class="section__title">Évolution <small id="evolution-summary"></small></h2>
           <p class="section__intro">Un relevé par mois. La moyenne porte sur les mois relevés.</p>
-          <div class="toolbar"><select id="evolution-year" aria-label="Année"></select></div>
+          <div class="toolbar">
+          <div class="year-stepper" id="evolution-year" role="group" aria-label="Année du tableau d'évolution">
+            <button class="icon-button icon-button--outlined" type="button" data-step="-1" aria-label="Année précédente">‹</button>
+            <span class="year-stepper__year" data-year aria-live="polite"></span>
+            <button class="icon-button icon-button--outlined" type="button" data-step="1" aria-label="Année suivante">›</button>
+          </div>
+          </div>
           <div class="table-scroll"><table class="data-table" id="evolution-table"></table></div>
         </section>
 
@@ -393,7 +399,13 @@
               <button class="button" type="button" id="income-delete-button" hidden>Supprimer ce mois</button>
             </div>
           </form>
-          <div class="toolbar"><select id="income-year" aria-label="Année"></select></div>
+          <div class="toolbar">
+          <div class="year-stepper" id="income-year" role="group" aria-label="Année des revenus">
+            <button class="icon-button icon-button--outlined" type="button" data-step="-1" aria-label="Année précédente">‹</button>
+            <span class="year-stepper__year" data-year aria-live="polite"></span>
+            <button class="icon-button icon-button--outlined" type="button" data-step="1" aria-label="Année suivante">›</button>
+          </div>
+          </div>
           <div class="stat-grid stat-grid--wide" id="income-stats"></div>
           <div class="table-scroll"><table class="data-table" id="income-table"></table></div>
         </section>
