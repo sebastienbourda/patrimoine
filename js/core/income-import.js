@@ -92,13 +92,16 @@ const NET_PAID_LABELS = [
 
 const PERIOD_LINE = /\b(periode|paie du|mois de|salaire de|bulletin de)\b/;
 
+const hasCents = (amount) => /[.,]\d{2}$/.test(amount.text);
+
 /** Une ligne qui ne contient que des montants (valeur placée sous son libellé). */
 const isAmountsOnly = (line) => line != null && /\d/.test(line) && !/[a-z]/i.test(line.replace(/eur/gi, ""));
 
 /**
- * Montant qui suit un libellé : sur la même ligne, après le libellé et avant un éventuel cumul,
- * sinon sur la ligne suivante si elle ne contient que des montants.
- * Les cumuls sont ignorés.
+ * Montant qui suit un libellé : le premier montant après le libellé sur la même ligne
+ * (avant un éventuel cumul), sinon celui de la ligne suivante si elle ne contient que des montants.
+ * Seul ce premier montant compte : plus loin sur la ligne, il peut appartenir à un autre encadré
+ * (congés payés, cumuls annuels). Avec decimalsOnly, il doit avoir des centimes.
  */
 function amountAfterLabel(lines, pattern, { decimalsOnly }) {
   const globalPattern = new RegExp(pattern.source, "g");
@@ -111,14 +114,10 @@ function amountAfterLabel(lines, pattern, { decimalsOnly }) {
       const start = match.index + match[0].length;
       const nextCumul = line.indexOf("cumul", start);
       const segment = lines[index].slice(start, nextCumul === -1 ? undefined : nextCumul);
-      const after = findAmounts(segment, { decimalsOnly });
-      if (after.length > 0) return after[0].value;
-
-      const nextLine = lines[index + 1];
-      if (isAmountsOnly(nextLine)) {
-        const below = findAmounts(nextLine, { decimalsOnly });
-        if (below.length > 0) return below[0].value;
-      }
+      const [after] = findAmounts(segment);
+      const [below] = !after && isAmountsOnly(lines[index + 1]) ? findAmounts(lines[index + 1]) : [];
+      const amount = after ?? below;
+      if (amount && (!decimalsOnly || hasCents(amount))) return amount.value;
     }
   }
   return null;

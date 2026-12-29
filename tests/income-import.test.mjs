@@ -66,32 +66,47 @@ test("bulletin : net imposable et son cumul sur la même ligne, libellés accent
 });
 
 test("bulletin : récapitulatif arrondi, net fiscal exact ailleurs, congés payés à côté", () => {
-  // Disposition d'un bulletin réel (montants modifiés) : encadré des cumuls en euros ronds,
+  // Disposition d'un bulletin réel (montants fictifs) : encadré des cumuls en euros ronds,
   // ligne des congés juste en dessous, montants exacts plus bas.
   const lines = [
-    "Du 10-02-2025 au 28-02-2025",
+    "Du 12-02-2025 au 28-02-2025",
     "BULLETIN DE PAIE",
     "DUPONT Sebastien",
-    "Net à Payer 1084 Net à Payer 1084",
-    "Net imposable 1155 Net imposable 1155",
+    "Net à Payer 1235 Net à Payer 1235",
+    "Net imposable 1290 Net imposable 1290",
     "Cumuls Mensuels Cumuls Annuels",
     "CP En cours 1.70 0.00 1.70",
-    "1084,29 € NET A",
+    "1234,56 € NET A",
     "PAYER :",
-    "NET A PAYER AU SALARIE (en euros) 1084,29",
-    "Impôt sur le revenu prélevé à la source [taux personnalisé] 1154,60 0% 0,00",
-    "NET A PAYER AVANT IMPOT SUR LE REVENU 1084,29",
-    "Net fiscal 1154,60",
+    "NET A PAYER AU SALARIE (en euros) 1234,56",
+    "Impôt sur le revenu prélevé à la source [taux personnalisé] 1289,90 0% 0,00",
+    "NET A PAYER AVANT IMPOT SUR LE REVENU 1234,56",
+    "Net fiscal 1289,90",
   ];
   const result = parsePayslip(lines, { people: PEOPLE });
-  assert.deepEqual(result, { month: "2025-02", person: "Sébastien", taxable: 1154.6, net: 1084.29, warnings: [] });
+  assert.deepEqual(result, { month: "2025-02", person: "Sébastien", taxable: 1289.9, net: 1234.56, warnings: [] });
+});
+
+test("bulletin : encadrés voisins lus sur la même ligne", () => {
+  // pdf.js réunit l'encadré des cumuls et celui des congés sur une ligne
+  const lines = [
+    "Du 01-09-2025 au 30-09-2025",
+    "Net fiscal 1888,40",
+    "NET A PAYER AVANT IMPOT SUR LE REVENU 1520,15",
+    "NET A PAYER AU SALARIE (en euros) 1520,15",
+    "Cumuls Mensuels Cumuls Annuels Congés Acquis Pris Solde NET A",
+    "Net imposable 1888 Net imposable 14000 CP acquis 10.00 0.00 10.00 PAYER :",
+    "Net à Payer 1520 Net à Payer 13000 CP En cours 10.00 0.00 10.00 Date de règlement 30-09-2025",
+  ];
+  const result = parsePayslip(lines, { people: PEOPLE });
+  assert.deepEqual([result.month, result.taxable, result.net], ["2025-09", 1888.4, 1520.15]);
 });
 
 test("bulletin : seul le récapitulatif arrondi est disponible", () => {
-  const lines = ["Paie de mars 2026", "Net imposable 1155", "CP En cours 1.70 0.00 1.70", "Net payé 1084"];
+  const lines = ["Paie de mars 2026", "Net imposable 1290", "CP En cours 1.70 0.00 1.70", "Net payé 1235"];
   const result = parsePayslip(lines, { people: PEOPLE });
-  assert.equal(result.taxable, 1155);
-  assert.equal(result.net, 1084);
+  assert.equal(result.taxable, 1290);
+  assert.equal(result.net, 1235);
 });
 
 test("bulletin illisible : tout est signalé", () => {
