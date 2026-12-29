@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { findAmounts, findMonth, findPerson, parseIncomeText, parsePayslip } from "../js/core/income-import.js";
+
+const PEOPLE = ["Sébastien", "Magalie"];
+
+test("montants au format français et anglais", () => {
+  assert.deepEqual(findAmounts("2 345,67 et 1 890,12 €").map((amount) => amount.value), [2345.67, 1890.12]);
+  assert.deepEqual(findAmounts("2.345,67 2345.67 2345€").map((amount) => amount.value), [2345.67, 2345.67, 2345]);
+  assert.deepEqual(findAmounts("2345 1890").map((amount) => amount.value), [2345, 1890]);
+});
+
+test("mois sous plusieurs formes", () => {
+  assert.equal(findMonth("2026-11"), "2026-11");
+  assert.equal(findMonth("Période du 01/11/2026 au 30/11/2026"), "2026-11");
+  assert.equal(findMonth("Paie de Novembre 2026"), "2026-11");
+  assert.equal(findMonth("déc. 2025"), "2025-12");
+  assert.equal(findMonth("fevrier 2026"), "2026-02");
+  assert.equal(findMonth("11/2026"), "2026-11");
+  assert.equal(findMonth("bulletin_2026_11.pdf"), null);
+});
+
+test("personne : prénom exact ou début du prénom", () => {
+  assert.equal(findPerson("M. BOURDA SEBASTIEN", PEOPLE), "Sébastien");
+  assert.equal(findPerson("Mme MAGALIE X", PEOPLE), "Magalie");
+  assert.equal(findPerson("aucun nom", PEOPLE), null);
+  assert.equal(findPerson("SEBASTIEN BOURDA", ["Seb", "Magalie"]), "Seb");
+});
+
+test("bulletin : net imposable et net payé, cumuls ignorés", () => {
+  const lines = [
+    "LEROY MERLIN FRANCE",
+    "M. BOURDA SEBASTIEN",
+    "Date d'entrée 01/03/2019",
+    "Période du 01/11/2026 au 30/11/2026",
+    "Salaire de base 151,67 12,50 1 895,83",
+    "Net à payer avant impôt sur le revenu 1 950,12",
+    "Impôt sur le revenu prélevé à la source 2,50 % 50,30",
+    "Cumul net imposable 22 345,00",
+    "Net imposable 2 012,34 22 345,00",
+    "NET PAYÉ EN EUROS 1 899,82",
+  ];
+  const result = parsePayslip(lines, { people: PEOPLE });
+  assert.deepEqual(result, { month: "2026-11", person: "Sébastien", taxable: 2012.34, net: 1899.82, warnings: [] });
+});
+
+test("bulletin : valeur sous le libellé, net à payer avant impôt en dernier recours", () => {
+  const lines = ["MAGALIE", "Paie du mois de mars 2026", "Net imposable", "1 800,00", "Net à payer avant impôt", "1 750,00"];
+  const result = parsePayslip(lines, { people: PEOPLE });
+  assert.equal(result.month, "2026-03");
+  assert.equal(result.taxable, 1800);
+  assert.equal(result.net, 1750);
+  assert.equal(result.warnings.length, 1);
+});
+
+test("bulletin : net imposable et son cumul sur la même ligne, libellés accentués", () => {
+  const lines = [
+    "Période du 01/11/2026 au 30/11/2026",
+    "Net imposable 2 864,10 Cumul net imposable 23 197,10",
+    "Cumul du net imposable 9 999,99 Net payé 2 731,41 €",
+  ];
+  const result = parsePayslip(lines, { people: PEOPLE });
+  assert.equal(result.taxable, 2864.1);
+  assert.equal(result.net, 2731.41);
+});
+
+test("bulletin illisible : tout est signalé", () => {
+  const result = parsePayslip([""], { people: PEOPLE });
+  assert.deepEqual(result.warnings, ["mois non trouvé", "net imposable non trouvé", "net versé non trouvé"]);
+});
+
+test("texte simple : format du message, avec ou sans mois", () => {
+  const rows = parseIncomeText(`net imposable ------ net versé
+novembre 2026 ------ 2 012,34€ ------ 1 899,82€
+2 100€ ------ 1 950€`, { people: PEOPLE });
+  assert.equal(rows.length, 2);
+  assert.deepEqual([rows[0].month, rows[0].taxable, rows[0].net], ["2026-11", 2012.34, 1899.82]);
+  assert.deepEqual([rows[1].month, rows[1].taxable, rows[1].net], ["2026-12", 2100, 1950]);
+});
+
+test("texte simple : mois ; personne ; montants, et colonnes inversées", () => {
+  const [row] = parseIncomeText("2026-10 ; Magalie ; 1 900,00 ; 1 700,00", { people: PEOPLE });
+  assert.deepEqual([row.month, row.person, row.taxable, row.net], ["2026-10", "Magalie", 1900, 1700]);
+
+  const [inverted] = parseIncomeText("net versé;net imposable\n1700;1900", { people: PEOPLE });
+  assert.deepEqual([inverted.taxable, inverted.net, inverted.month], [1900, 1700, null]);
+  assert.deepEqual(inverted.warnings, ["mois à compléter"]);
+});

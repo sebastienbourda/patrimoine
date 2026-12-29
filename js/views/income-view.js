@@ -12,6 +12,7 @@ import {
 import { showToast } from "../ui/toast.js";
 import { YearStepper } from "../ui/year-stepper.js";
 import { getIncludedStatuses, initBusiness, renderBusiness } from "./business-view.js";
+import { initIncomeImport } from "./income-import-view.js";
 
 /** Couleurs des parts de l'estimation annuelle. */
 const ESTIMATE_PARTS = [
@@ -33,6 +34,13 @@ export function initIncome() {
   byId("income-delete-button").addEventListener("click", deleteEntry);
   yearStepper = new YearStepper("income-year", { onChange: showYear });
   initBusiness();
+  initIncomeImport({
+    onImport: (latestMonth) => {
+      yearStepper.setYear(latestMonth.slice(0, 4));
+      formField("month").value = latestMonth;
+      showEntryOfSelectedMonth();
+    },
+  });
 
   byId("income-table").addEventListener("click", (event) => {
     const cell = event.target.closest("[data-month]");

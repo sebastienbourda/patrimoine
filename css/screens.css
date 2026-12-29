@@ -427,3 +427,172 @@
 .inline-field--wide select {
   max-width: 420px;
 }
+
+/* ---------- Revenus › Import de bulletins ---------- */
+
+.add-button--import::before {
+  content: "↑";
+  font-size: 17px;
+}
+
+.import-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.import-panel[hidden] {
+  display: none;
+}
+
+.import-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.import-panel__title {
+  margin: 0;
+  font-size: 17px;
+}
+
+.import-panel__drop {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px 16px;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-background);
+  text-align: center;
+}
+
+.import-panel__drop p {
+  margin: 0;
+}
+
+.import-panel__drop.is-dragging {
+  border-color: var(--color-accent);
+}
+
+/* Le glisser-déposer n'existe pas sur téléphone */
+@media (hover: none) {
+  .import-panel__drop-hint {
+    display: none;
+  }
+}
+
+.import-panel__paste summary {
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-panel__paste textarea {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 15px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  resize: vertical;
+}
+
+.import-panel__person {
+  max-width: 320px;
+}
+
+.import-panel__privacy {
+  margin: 0;
+  font-size: 13px;
+}
+
+.import-panel__review {
+  display: grid;
+  gap: 10px;
+}
+
+.import-panel__status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.import-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border-radius: var(--radius-medium);
+  background: var(--color-background);
+}
+
+.import-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.import-row__include {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.import-row__check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  accent-color: var(--color-accent);
+}
+
+.import-row__source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-row__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+}
+
+.import-row.is-excluded .import-row__fields,
+.import-row.is-excluded .import-row__status {
+  opacity: 0.45;
+}
+
+.import-status {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.import-status--new { color: var(--color-positive); }
+.import-status--replace { color: var(--color-warning); }
+.import-status--same,
+.import-status--duplicate { color: var(--color-text-muted); }
+.import-status--incomplete { color: var(--color-negative); }
+
+.import-warnings {
+  margin-left: 8px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}

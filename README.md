@@ -30,6 +30,7 @@ js/
     income-forecast.js     Prévision des salaires (salaire habituel, primes détectées)
     business.js            Auto-entreprise : bénéfice après URSSAF, synthèse annuelle
     income-summary.js      Revenus d'une année : salaires + auto-entreprise
+    income-import.js       Lecture des bulletins de paie et du texte à importer
   ui/                      Briques d'interface réutilisables
     app-bar.js             Barre du haut (vue, enregistrement, menu)
     form-panel.js          Formulaire repliable « + Ajouter »
@@ -48,8 +49,12 @@ js/
     budget-view.js         Budget
     family-debts-view.js   Remboursements entre proches
     income-view.js         Revenus : statistiques, salaires mois par mois
+    income-import-view.js  Revenus › Import de bulletins (PDF ou texte), vérification avant import
     business-view.js       Revenus › Auto-entreprise
+  services/
+    pdf-text.js            Texte d'un PDF, lu dans le navigateur (pdf.js)
   utils/                   Formats, dates, raccourcis DOM, identifiants
+vendor/pdfjs/              pdf.js de Mozilla (licence Apache 2.0), chargé au premier import
 sw.js                      Fonctionnement hors ligne
 ```
 
@@ -103,4 +108,5 @@ Après une mise à jour, si l'ancienne version reste affichée, change le numér
 
 - **Une modification à la fois** : tout tient dans un seul fichier. Enregistre sur un appareil avant d'ouvrir sur l'autre, sinon la dernière sauvegarde écrase l'autre.
 - **Verrouillage** : la page se verrouille après 15 minutes d'inactivité.
+- **Importer des bulletins** : Revenus › « Importer des bulletins ». Choisis un ou plusieurs PDF (ou glisse-les), un fichier texte, ou colle du texte au format `mois ; personne ; net imposable ; net versé`. Vérifie le tableau, corrige si besoin, puis « Importer ». Les fichiers sont lus dans le navigateur : rien n'est envoyé ni conservé, seuls les montants validés vont dans le coffre. Un bulletin scanné (image, sans texte) ne peut pas être lu : complète-le à la main dans le tableau.
 - **1Password** : il retient le mot de passe pour ce site. Garde aussi une copie du `.vault` dans 1Password, comme Document, une fois par mois.
