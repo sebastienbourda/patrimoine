@@ -92,6 +92,20 @@ const NET_PAID_LABELS = [
 
 const PERIOD_LINE = /\b(periode|paie du|mois de|salaire de|bulletin de)\b/;
 
+/** Ligne du prélèvement à la source : base, taux, puis montant prélevé en dernier. */
+const WITHHOLDING_LINE = /\b(impot sur le revenu preleve a la source|prelevement a la source)\b/;
+
+/** Impôt prélevé à la source : le dernier montant avec centimes de sa ligne (hors cumuls). */
+function findWithholding(lines) {
+  for (const line of lines) {
+    const plain = normalize(line);
+    if (/\bcumul/.test(plain) || !WITHHOLDING_LINE.test(plain)) continue;
+    const amounts = findAmounts(line.slice(plain.search(WITHHOLDING_LINE)), { decimalsOnly: true });
+    if (amounts.length > 0) return amounts.at(-1).value;
+  }
+  return null;
+}
+
 const hasCents = (amount) => /[.,]\d{2}$/.test(amount.text);
 
 /** Une ligne qui ne contient que des montants (valeur placée sous son libellé). */
@@ -140,7 +154,7 @@ function findLabelledAmount(lines, labels) {
 
 /**
  * Lit un bulletin de paie à partir de ses lignes de texte.
- * @returns {{month, person, taxable, net, warnings: string[]}}
+ * @returns {{month, person, taxable, net, withholding, warnings: string[]}}
  */
 export function parsePayslip(lines, { people = [], fileName = "" } = {}) {
   const warnings = [];
@@ -159,7 +173,7 @@ export function parsePayslip(lines, { people = [], fileName = "" } = {}) {
   if (taxable == null) warnings.push("net imposable non trouvé");
   if (net == null) warnings.push("net versé non trouvé");
 
-  return { month, person: findPerson(text, people), taxable, net, warnings };
+  return { month, person: findPerson(text, people), taxable, net, withholding: findWithholding(lines), warnings };
 }
 
 /* ---------- Texte simple ---------- */

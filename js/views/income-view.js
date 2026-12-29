@@ -14,6 +14,7 @@ import { YearStepper } from "../ui/year-stepper.js";
 import { getIncludedStatuses, initBusiness, renderBusiness } from "./business-view.js";
 import { initBonuses, renderBonuses } from "./bonuses-view.js";
 import { initIncomeImport } from "./income-import-view.js";
+import { initTax, renderTax } from "./tax-view.js";
 
 /** Couleurs des parts de l'estimation annuelle. */
 const ESTIMATE_PARTS = [
@@ -38,6 +39,7 @@ export function initIncome() {
   yearStepper = new YearStepper("income-year", { onChange: showYear });
   initBonuses();
   initBusiness();
+  initTax();
   initIncomeImport({
     onImport: (latestMonth) => {
       yearStepper.setYear(latestMonth.slice(0, 4));
@@ -83,6 +85,7 @@ export function renderIncome({ data }) {
   renderIncomeTable(data, summary);
   renderBonuses(data, year, summary);
   renderBusiness(data, year, summary);
+  renderTax(data, year, getIncludedStatuses());
 }
 
 /* ---------- En-tête : estimation de l'année ---------- */
@@ -185,6 +188,7 @@ function showEntryOfSelectedMonth() {
   const entry = selectedEntry();
   formField("taxable").value = entry?.taxable ?? "";
   formField("net").value = entry?.net ?? "";
+  formField("withholding").value = entry?.withholding ?? "";
   formField("note").value = entry?.note ?? "";
   updateFormButtons();
 }
@@ -199,12 +203,14 @@ function saveEntry(event) {
   event.preventDefault();
   const existing = selectedEntry();
   const netValue = formField("net").value.trim();
+  const withholdingValue = formField("withholding").value.trim();
   const entry = {
     id: existing?.id ?? createId(),
     month: formField("month").value,
     person: formField("person").value,
     taxable: toNumber(formField("taxable").value),
     net: netValue === "" ? null : toNumber(netValue),
+    withholding: withholdingValue === "" ? null : toNumber(withholdingValue),
     note: fieldText(form(), "note"),
   };
 

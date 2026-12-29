@@ -42,7 +42,9 @@ test("bulletin : net imposable et net payé, cumuls ignorés", () => {
     "NET PAYÉ EN EUROS 1 899,82",
   ];
   const result = parsePayslip(lines, { people: PEOPLE });
-  assert.deepEqual(result, { month: "2026-11", person: "Sébastien", taxable: 2012.34, net: 1899.82, warnings: [] });
+  assert.deepEqual(result, {
+    month: "2026-11", person: "Sébastien", taxable: 2012.34, net: 1899.82, withholding: 50.3, warnings: [],
+  });
 });
 
 test("bulletin : valeur sous le libellé, net à payer avant impôt en dernier recours", () => {
@@ -84,7 +86,9 @@ test("bulletin : récapitulatif arrondi, net fiscal exact ailleurs, congés pay�
     "Net fiscal 1289,90",
   ];
   const result = parsePayslip(lines, { people: PEOPLE });
-  assert.deepEqual(result, { month: "2025-02", person: "Sébastien", taxable: 1289.9, net: 1234.56, warnings: [] });
+  assert.deepEqual(result, {
+    month: "2025-02", person: "Sébastien", taxable: 1289.9, net: 1234.56, withholding: 0, warnings: [],
+  });
 });
 
 test("bulletin : encadrés voisins lus sur la même ligne", () => {

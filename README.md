@@ -18,6 +18,8 @@ css/
 js/
   main.js                  Point d'entrée : relie les écrans, enregistrement, verrouillage
   config.js                Réglages et listes de référence (types d'opérations, catégories…)
+  tax-rules.js             Règles fiscales officielles par année (barème, décote, 10 %, kilométrique, repas…),
+                           que l'utilisateur peut modifier dans l'app
   core/                    Données et calculs, sans accès à la page
     schema.js              Structure des données, valeurs par défaut, conversion des anciens coffres
     store.js               État de l'application et notifications de changement
@@ -31,6 +33,7 @@ js/
     budget.js              Budget : revenus pris dans la page Revenus, charges ramenées au mois, endettement
     bonuses.js             Primes hors bulletin (trimestrielle, intéressement) : versées, placées, attendues
     business.js            Auto-entreprise : bénéfice après URSSAF, synthèse annuelle
+    tax.js                 Simulateur d'impôt : revenu imposable, barème, frais réels, solde, hypothèses
     income-summary.js      Revenus d'une année : salaires + auto-entreprise
     income-import.js       Lecture des bulletins de paie et du texte à importer
   ui/                      Briques d'interface réutilisables
@@ -54,6 +57,8 @@ js/
     income-import-view.js  Revenus › Import de bulletins (PDF ou texte), vérification avant import
     bonuses-view.js        Revenus › Primes et intéressement
     business-view.js       Revenus › Auto-entreprise
+    tax-view.js            Revenus › Impôt sur le revenu
+    tax-rules-view.js      Revenus › Impôt › Paramètres fiscaux modifiables, par année
   services/
     pdf-text.js            Texte d'un PDF, lu dans le navigateur (pdf.js)
   utils/                   Formats, dates, raccourcis DOM, identifiants
